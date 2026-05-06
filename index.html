@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>State of the Customer — Q2 2026</title>
+<style>
+  :root {
+    --navy: #1a1a4e;
+    --navy-deep: #0f0f3d;
+    --indigo: #2d2d7a;
+    --mint: #2ecc8b;
+    --mint-soft: #e8f9f1;
+    --red: #e74c3c;
+    --red-soft: #fdecea;
+    --amber: #f39c12;
+    --amber-soft: #fef5e6;
+    --slate: #4a4a6a;
+    --slate-light: #8a8aa3;
+    --bg: #fafbfc;
+    --card: #ffffff;
+    --border: #e8eaf0;
+    --shadow-sm: 0 1px 2px rgba(15,15,61,.04), 0 1px 3px rgba(15,15,61,.06);
+    --shadow-md: 0 4px 12px rgba(15,15,61,.06), 0 2px 4px rgba(15,15,61,.04);
+    --shadow-lg: 0 12px 32px rgba(15,15,61,.08), 0 4px 8px rgba(15,15,61,.04);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* Sidebar */
+  .side-nav {
+    position: fixed; top: 50%; right: 24px; transform: translateY(-50%);
+    z-index: 95; width: 240px; background: white;
+    border: 1.5px solid var(--mint); border-radius: 16px;
+    padding: 22px 18px; box-shadow: var(--shadow-lg);
+  }
+  .side-nav-title { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 14px; letter-spacing: -0.3px; }
+  .side-nav-list { display: flex; flex-direction: column; gap: 2px; }
+  .side-nav-item {
+    background: transparent; border: none; text-align: left;
+    padding: 7px 4px; font-size: 13px; font-weight: 500; color: var(--navy);
+    cursor: pointer; transition: color .15s ease; font-family: inherit;
+    display: flex; align-items: baseline; gap: 6px; line-height: 1.35;
+  }
+  .side-nav-item:hover { color: var(--indigo); }
+  .side-nav-item.active { color: var(--mint); font-weight: 700; }
+  .side-nav-num { font-weight: 600; flex-shrink: 0; }
+  .side-nav-collapse {
+    position: absolute; top: 12px; right: 12px;
+    background: transparent; border: none; color: var(--slate-light);
+    cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 6px;
+    line-height: 1; font-family: inherit; transition: all .15s ease;
+  }
+  .side-nav-collapse:hover { background: var(--bg); color: var(--navy); }
+  .side-nav-toggle {
+    position: fixed; top: 50%; right: 16px; transform: translateY(-50%);
+    z-index: 95; background: white; border: 1.5px solid var(--mint);
+    border-radius: 100px; padding: 12px 8px; cursor: pointer;
+    box-shadow: var(--shadow-md); display: none;
+    flex-direction: column; align-items: center; font-family: inherit;
+    color: var(--navy); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    writing-mode: vertical-rl; text-orientation: mixed;
+  }
+  .side-nav.collapsed { display: none; }
+  .side-nav-toggle.show { display: flex; }
+  section { scroll-margin-top: 24px; }
+  @media (max-width: 1280px) {
+    .side-nav { display: none; }
+    .side-nav-toggle { display: flex; }
+    .side-nav.show { display: block; }
+  }
+  @media (max-width: 600px) {
+    .side-nav {
+      top: auto; bottom: 16px; right: 16px; left: 16px; transform: none;
+      width: auto; max-height: 70vh; overflow-y: auto;
+    }
+  }
+
+  /* Toolbar */
+  .toolbar {
+    position: fixed; top: 16px; left: 16px; z-index: 1000;
+    display: flex; gap: 8px; align-items: center;
+    background: white; padding: 8px; border-radius: 100px;
+    box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+  }
+  .toolbar button {
+    border: none; background: transparent; color: var(--slate);
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 100px;
+    cursor: pointer; transition: all .15s ease; display: flex;
+    align-items: center; gap: 6px; font-family: inherit;
+  }
+  .toolbar button:hover { background: var(--bg); color: var(--navy); }
+  .toolbar button.active { background: var(--navy); color: white; }
+  .toolbar .name-input {
+    border: 1px solid var(--border); border-radius: 100px;
+    padding: 6px 14px; font-size: 13px; font-family: inherit;
+    width: 140px; color: var(--navy); outline: none;
+  }
+  .toolbar .name-input:focus { border-color: var(--indigo); }
+
+  body.edit-mode [contenteditable="true"] {
+    outline: 1px dashed transparent; transition: all .15s ease;
+    border-radius: 4px; padding: 2px 4px; margin: -2px -4px;
+  }
+  body.edit-mode [contenteditable="true"]:hover {
+    outline-color: var(--mint); background: rgba(46,204,139,.05);
+  }
+  body.edit-mode [contenteditable="true"]:focus {
+    outline: 2px solid var(--mint); background: rgba(46,204,139,.08);
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--navy-deep), var(--indigo));
+    color: white; padding: 80px 0 100px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; top: -50%; right: -20%;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(46,204,139,.15) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--mint);
+    margin-bottom: 16px; padding: 6px 14px;
+    background: rgba(46,204,139,.12); border: 1px solid rgba(46,204,139,.3);
+    border-radius: 20px;
+  }
+  .hero h1 {
+    font-size: 64px; font-weight: 800; line-height: 1.05;
+    letter-spacing: -1.5px; margin-bottom: 16px; position: relative;
+  }
+  .hero-sub {
+    font-size: 20px; color: rgba(255,255,255,.7); max-width: 720px;
+    margin-bottom: 48px; line-height: 1.5;
+  }
+  .hero-meta {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    max-width: 800px; position: relative;
+  }
+  .hero-meta-item { border-left: 2px solid rgba(46,204,139,.5); padding-left: 16px; }
+  .hero-meta-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 6px;
+  }
+  .hero-meta-value { font-size: 16px; font-weight: 600; color: white; }
+
+  /* Sections */
+  section { padding: 80px 0; border-bottom: 1px solid var(--border); position: relative; }
+  .section-tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--mint); margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 40px; font-weight: 800; line-height: 1.1;
+    letter-spacing: -1px; color: var(--navy); margin-bottom: 12px;
+  }
+  .section-sub { font-size: 18px; color: var(--slate); margin-bottom: 48px; max-width: 800px; }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+  .kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .kpi-card {
+    background: var(--card); border-radius: 12px; padding: 28px;
+    border: 1px solid var(--border); border-top: 4px solid var(--slate-light);
+    box-shadow: var(--shadow-sm); transition: all .2s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .kpi-card.green { border-top-color: var(--mint); }
+  .kpi-card.red { border-top-color: var(--red); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+  .kpi-card.navy { border-top-color: var(--navy); }
+  .kpi-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--slate); margin-bottom: 12px;
+  }
+  .kpi-value {
+    font-size: 44px; font-weight: 800; line-height: 1;
+    letter-spacing: -1.5px; color: var(--navy); margin-bottom: 8px;
+  }
+  .kpi-value.red-text { color: var(--red); }
+  .kpi-value.green-text { color: var(--mint); }
+  .kpi-detail { font-size: 13px; color: var(--slate); line-height: 1.4; }
+
+  .callout {
+    background: linear-gradient(135deg, var(--mint-soft) 0%, #f0fdf6 100%);
+    border-left: 4px solid var(--mint); border-radius: 8px;
+    padding: 24px 28px; margin-top: 32px;
+  }
+  .callout.navy {
+    background: linear-gradient(135deg, #f0f0fa 0%, #f8f8ff 100%);
+    border-left-color: var(--indigo);
+  }
+  .callout-title {
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--navy); margin-bottom: 10px;
+  }
+  .callout-body { font-size: 15px; color: var(--slate); line-height: 1.6; }
+
+  /* Themes */
+  .theme-list { display: flex; flex-direction: column; gap: 16px; }
+  .theme-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px 32px; display: grid; grid-template-columns: 60px 1fr auto;
+    gap: 24px; align-items: start; box-shadow: var(--shadow-sm); transition: all .2s ease;
+  }
+  .theme-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
+  .theme-rank { font-size: 36px; font-weight: 800; color: var(--mint); line-height: 1; letter-spacing: -2px; }
+  .theme-content h3 { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 8px; letter-spacing: -0.3px; }
+  .theme-content p { font-size: 14px; color: var(--slate); line-height: 1.65; }
+  .theme-impact { text-align: right; min-width: 120px; }
+  .theme-impact-value { font-size: 28px; font-weight: 800; color: var(--red); line-height: 1; letter-spacing: -1px; }
+  .theme-impact-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate-light); margin-top: 6px; }
+
+  /* Tables */
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 24px; }
+  .table-header { background: var(--navy); color: white; padding: 16px 24px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .table-header-meta { font-size: 12px; color: rgba(255,255,255,.7); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 14px 24px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); background: #f6f7fa; border-bottom: 1px solid var(--border); }
+  th.right { text-align: right; }
+  td { padding: 16px 24px; font-size: 14px; color: var(--navy); border-bottom: 1px solid var(--border); vertical-align: top; }
+  td.right { text-align: right; }
+  td.bold { font-weight: 600; }
+  td.muted { color: var(--slate); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .reason-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .reason-pill.competitor { background: var(--red-soft); color: var(--red); }
+  .reason-pill.product { background: var(--amber-soft); color: var(--amber); }
+  .reason-pill.sold { background: #e8eef9; color: var(--indigo); }
+  .reason-pill.unmanaged { background: #f0f0f5; color: var(--slate); }
+
+  /* Severity */
+  .severity-banner { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-radius: 12px 12px 0 0; }
+  .severity-banner.confirmed { background: linear-gradient(135deg, #1a1a4e, #2d2d7a); color: white; }
+  .severity-banner.sev4 { background: linear-gradient(135deg, #c0392b, #e74c3c); color: white; }
+  .severity-banner.sev3 { background: linear-gradient(135deg, #d68910, #f39c12); color: white; }
+  .severity-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+  .severity-info { flex: 1; }
+  .severity-title { font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+  .severity-meta { font-size: 13px; opacity: .9; margin-top: 2px; }
+  .severity-banner + .table-wrap { border-radius: 0 0 12px 12px; border-top: none; }
+  .trend { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+  .trend.worsening { background: var(--red-soft); color: var(--red); }
+  .trend.improving { background: var(--mint-soft); color: var(--mint); }
+  .trend.neutral { background: #f0f0f5; color: var(--slate); }
+  .risk-summary { font-size: 13px; color: var(--slate); line-height: 1.55; max-width: 480px; }
+  .account-name { font-weight: 700; color: var(--navy); font-size: 14px; }
+  .account-arr { font-size: 12px; color: var(--slate-light); margin-top: 2px; }
+
+  /* Retention */
+  .retention-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 32px; }
+  .retention-block { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: var(--shadow-sm); }
+  .retention-block h4 { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .status-dot.green { background: var(--mint); }
+  .status-dot.red { background: var(--red); }
+  .retention-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .retention-stat-label { font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 6px; }
+  .retention-stat-value { font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; color: var(--navy); margin-bottom: 4px; }
+  .retention-stat-detail { font-size: 12px; color: var(--slate-light); }
+
+  /* Health */
+  .health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .health-card { background: linear-gradient(135deg, #fafbfc, #ffffff); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: var(--shadow-sm); transition: all .2s ease; }
+  .health-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .health-card.phi { border-top: 5px solid var(--indigo); }
+  .health-card.eps { border-top: 5px solid var(--mint); }
+  .health-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 12px; }
+  .health-card.phi .health-badge { background: #e8eef9; color: var(--indigo); }
+  .health-card.eps .health-badge { background: var(--mint-soft); color: var(--mint); }
+  .health-title { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 16px; letter-spacing: -.5px; }
+  .health-formula { font-size: 14px; color: var(--slate); line-height: 1.7; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
+  .health-rule { font-size: 13px; color: var(--navy); line-height: 1.6; background: #f6f7fa; padding: 14px 16px; border-radius: 8px; border-left: 3px solid var(--indigo); }
+  .health-card.eps .health-rule { border-left-color: var(--mint); }
+
+  /* Churn YoY bars */
+  .yoy-trend { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: var(--shadow-sm); margin-top: 24px; }
+  .yoy-title { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); margin-bottom: 20px; }
+  .yoy-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 16px; align-items: end; }
+  .yoy-bar { text-align: center; }
+  .yoy-bar-fill { background: linear-gradient(180deg, var(--mint), #20a070); border-radius: 6px 6px 0 0; margin: 0 auto; width: 100%; max-width: 80px; }
+  .yoy-bar.outlier .yoy-bar-fill { background: linear-gradient(180deg, var(--red), #c0392b); }
+  .yoy-bar-value { font-size: 14px; font-weight: 700; color: var(--navy); margin-top: 8px; }
+  .yoy-bar-year { font-size: 12px; color: var(--slate); margin-top: 2px; }
+  .yoy-note { font-size: 13px; color: var(--slate); font-style: italic; text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* ELT bar */
+  .elt-bar { margin-top: 32px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; box-shadow: var(--shadow-sm); }
+  .elt-bar-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .elt-bar-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--slate); display: flex; align-items: center; gap: 8px; }
+  .elt-reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .reaction-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 100px; font-size: 13px; font-weight: 600; color: var(--slate); cursor: pointer; transition: all .15s ease; font-family: inherit; }
+  .reaction-btn:hover { background: white; border-color: var(--mint); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .reaction-btn.user-reacted { background: var(--mint-soft); border-color: var(--mint); color: var(--navy); }
+  .reaction-btn .emoji { font-size: 16px; line-height: 1; }
+  .reaction-btn .count { font-size: 12px; font-weight: 700; color: var(--slate); min-width: 8px; }
+  .reaction-btn.user-reacted .count { color: var(--mint); }
+
+  .questions-area { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .question-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .question-input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; font-family: inherit; color: var(--navy); outline: none; background: var(--bg); transition: all .15s ease; }
+  .question-input:focus { border-color: var(--indigo); background: white; }
+  .question-submit { background: var(--navy); color: white; border: none; border-radius: 8px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .question-submit:hover { background: var(--indigo); }
+  .question-list { display: flex; flex-direction: column; gap: 10px; }
+  .question-item { background: var(--bg); border-left: 3px solid var(--indigo); border-radius: 6px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .question-content { flex: 1; min-width: 0; }
+  .question-author { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--indigo); margin-bottom: 4px; }
+  .question-text { font-size: 14px; color: var(--navy); line-height: 1.5; word-wrap: break-word; }
+  .question-time { font-size: 11px; color: var(--slate-light); margin-top: 4px; }
+  .question-delete { background: transparent; border: none; color: var(--slate-light); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; line-height: 1; }
+  .question-delete:hover { color: var(--red); background: var(--red-soft); }
+  .questions-empty { font-size: 13px; color: var(--slate-light); font-style: italic; text-align: center; padding: 12px; }
+  .toggle-questions { background: transparent; border: none; color: var(--indigo); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; font-family: inherit; }
+  .toggle-questions:hover { background: var(--bg); }
+
+  .mention { background: #e8eef9; color: var(--indigo); padding: 1px 6px; border-radius: 4px; font-weight: 600; font-size: .95em; }
+  .mention-pop { position: absolute; background: white; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg); z-index: 100; max-height: 200px; overflow-y: auto; min-width: 180px; display: none; }
+  .mention-pop.show { display: block; }
+  .mention-item { padding: 8px 14px; font-size: 13px; color: var(--navy); cursor: pointer; }
+  .mention-item:hover, .mention-item.active { background: var(--bg); }
+  .mention-item .mention-name { font-weight: 600; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--navy); color: white; padding: 12px 20px; border-radius: 100px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .3s ease; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Pro services */
+  .pro-hero-banner { background: linear-gradient(135deg, var(--mint-soft), #f0fdf6); border-left: 4px solid var(--mint); border-radius: 12px; padding: 24px 28px; margin-bottom: 32px; display: flex; gap: 20px; align-items: center; }
+  .pro-hero-icon { font-size: 36px; line-height: 1; flex-shrink: 0; }
+  .pro-hero-title { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 6px; letter-spacing: -.3px; }
+  .pro-hero-body { font-size: 14px; color: var(--slate); line-height: 1.6; }
+  .pro-hero-body a { color: var(--indigo); font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--indigo); }
+  .pro-chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: var(--shadow-sm); margin-bottom: 32px; }
+  .pro-chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .pro-chart-title { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); }
+  .pro-chart-improvement { font-size: 12px; font-weight: 700; color: var(--mint); background: var(--mint-soft); padding: 4px 10px; border-radius: 100px; }
+  .pro-chart-sub { font-size: 14px; color: var(--slate); margin-bottom: 24px; }
+  .pro-chart-svg-wrap { width: 100%; overflow-x: auto; }
+  .pro-totals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .pro-total-card { background: linear-gradient(135deg, var(--card), #fafbfc); border: 1px solid var(--border); border-top: 4px solid var(--mint); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm); transition: all .2s ease; }
+  .pro-total-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .pro-total-icon { font-size: 22px; margin-bottom: 12px; line-height: 1; }
+  .pro-total-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+  .pro-total-value { font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -1px; color: var(--navy); margin-bottom: 4px; }
+  .pro-total-detail { font-size: 12px; color: var(--slate-light); }
+  .pro-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .pro-kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px 26px; box-shadow: var(--shadow-sm); }
+  .pro-kpi-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; margin-bottom: 14px; }
+  .pro-kpi-tag.positive { background: var(--mint-soft); color: var(--mint); }
+  .pro-kpi-tag.neutral { background: #e8eef9; color: var(--indigo); }
+  .pro-kpi-label { font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 8px; }
+  .pro-kpi-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .pro-kpi-value { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; color: var(--navy); }
+  .pro-kpi-goal { font-size: 12px; color: var(--slate-light); font-weight: 600; }
+  .pro-kpi-bar-wrap { background: #f0f0f5; border-radius: 100px; height: 8px; overflow: hidden; margin-bottom: 14px; position: relative; }
+  .pro-kpi-bar-fill { height: 100%; background: linear-gradient(90deg, var(--mint), #20a070); border-radius: 100px; }
+  .pro-kpi-goal-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--navy); }
+  .pro-kpi-comparison { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; }
+  .pro-kpi-prev-label { color: var(--slate); }
+  .pro-kpi-prev-value { font-weight: 700; color: var(--navy); }
+  .pro-kpi-variance { font-weight: 700; color: var(--mint); }
+  .pro-kpi-csat-stars { font-size: 18px; letter-spacing: 2px; color: var(--mint); margin-bottom: 8px; }
+
+  .pro-risk-section { margin-top: 40px; }
+  .pro-risk-heading { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 6px; letter-spacing: -.4px; }
+  .pro-risk-sub { font-size: 14px; color: var(--slate); margin-bottom: 24px; }
+  .pro-risk-list { display: flex; flex-direction: column; gap: 14px; }
+  .pro-risk-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 10px; padding: 20px 24px; box-shadow: var(--shadow-sm); display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
+  .pro-risk-card.amber { border-left-color: var(--amber); }
+  .pro-risk-card.indigo { border-left-color: var(--indigo); }
+  .pro-risk-content h4 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; letter-spacing: -.2px; }
+  .pro-risk-content p { font-size: 13px; color: var(--slate); line-height: 1.6; margin-bottom: 8px; }
+  .pro-risk-tag { background: var(--red-soft); color: var(--red); padding: 4px 12px; border-radius: 100px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }
+  .pro-risk-card.amber .pro-risk-tag { background: var(--amber-soft); color: var(--amber); }
+  .pro-risk-card.indigo .pro-risk-tag { background: #e8eef9; color: var(--indigo); }
+  .pro-risk-impact {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-soft); color: var(--red);
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    padding: 6px 12px; border-radius: 100px; margin-top: 8px;
+  }
+  .pro-risk-impact .pro-risk-impact-label { font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: .85; }
+  .pro-risk-card.amber .pro-risk-impact { background: var(--amber-soft); color: var(--amber); }
+  .pro-risk-card.indigo .pro-risk-impact { background: #e8eef9; color: var(--indigo); }
+  .pro-risk-impact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: 14px; padding: 16px 18px;
+    background: var(--red-soft); border-radius: 10px;
+    border-left: 3px solid var(--red);
+  }
+  .pro-risk-card.amber .pro-risk-impact-grid { background: var(--amber-soft); border-left-color: var(--amber); }
+  .pro-risk-impact-cell-label { font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+  .pro-risk-card.amber .pro-risk-impact-cell-label { color: var(--amber); }
+  .pro-risk-impact-cell-value { font-size: 17px; font-weight: 800; letter-spacing: -.3px; color: var(--navy); margin-bottom: 6px; line-height: 1.2; }
+  .pro-risk-impact-cell-detail { font-size: 11.5px; color: var(--slate); line-height: 1.5; }
+  .pro-risk-footnote { font-size: 11px; color: var(--slate-light); font-style: italic; margin-top: 10px; line-height: 1.55; }
+  .pro-risk-footnote code { font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 10.5px; background: var(--bg); padding: 1px 5px; border-radius: 3px; color: var(--navy); font-style: normal; }
+  @media (max-width: 600px) {
+    .pro-risk-impact-grid { grid-template-columns: 1fr; }
+  }
+
+  /* CSAT */
+  .csat-hero { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 32px; }
+  .csat-score { background: linear-gradient(135deg, var(--navy), var(--indigo)); color: white; border-radius: 16px; padding: 32px; text-align: center; box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: center; }
+  .csat-score-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mint); margin-bottom: 12px; }
+  .csat-score-value { font-size: 80px; font-weight: 800; line-height: 1; letter-spacing: -3px; color: var(--mint); margin-bottom: 4px; }
+  .csat-score-out { font-size: 14px; color: rgba(255,255,255,.7); margin-bottom: 16px; }
+  .csat-score-detail { font-size: 13px; color: white; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); line-height: 1.5; }
+  .csat-distribution { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow-sm); }
+  .csat-dist-title { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); margin-bottom: 18px; }
+  .csat-bar-row { display: grid; grid-template-columns: 70px 1fr 80px; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .csat-bar-label { font-size: 13px; font-weight: 600; color: var(--slate); }
+  .csat-bar-track { background: #f0f0f5; border-radius: 100px; height: 24px; overflow: hidden; }
+  .csat-bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--mint), #20a070); }
+  .csat-bar-fill.amber { background: linear-gradient(90deg, var(--amber), #d68910); }
+  .csat-bar-fill.red { background: linear-gradient(90deg, var(--red), #c0392b); }
+  .csat-bar-fill.zero { background: #e0e0e8; }
+  .csat-bar-value { font-size: 13px; font-weight: 700; color: var(--navy); text-align: right; }
+  .csat-respondents { background: linear-gradient(135deg, #fef9e0, var(--amber-soft)); border-left: 4px solid var(--amber); border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; font-size: 14px; color: var(--navy); line-height: 1.55; }
+  .csat-questions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
+  .csat-q-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--mint); }
+  .csat-q-card.flagged { border-left-color: var(--red); background: linear-gradient(135deg, var(--red-soft), #fff 40%); }
+  .csat-q-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .csat-q-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .csat-q-count { font-size: 11px; font-weight: 700; color: var(--mint); letter-spacing: .5px; text-transform: uppercase; }
+  .csat-q-card.flagged .csat-q-count { color: var(--red); }
+  .csat-q-summary { font-size: 13px; color: var(--slate); line-height: 1.55; }
+  .csat-quotes-title { font-size: 18px; font-weight: 800; color: var(--navy); margin: 32px 0 16px; letter-spacing: -.3px; }
+  .csat-quotes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+  .csat-quote { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--mint); border-radius: 8px; padding: 14px 18px; box-shadow: var(--shadow-sm); }
+  .csat-quote.negative { border-left-color: var(--red); }
+  .csat-quote.mixed { border-left-color: var(--amber); }
+  .csat-quote-text { font-size: 13px; color: var(--navy); font-style: italic; line-height: 1.55; margin-bottom: 8px; }
+  .csat-quote-author { font-size: 11px; font-weight: 700; color: var(--indigo); letter-spacing: .5px; }
+  .csat-quote-author .company { color: var(--slate); font-weight: 500; }
+  .csat-callback { background: linear-gradient(135deg, var(--red-soft), #fff 60%); border: 1px solid #f5c6c0; border-left: 4px solid var(--red); border-radius: 12px; padding: 24px 28px; margin-top: 32px; }
+  .csat-callback-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red); background: white; padding: 4px 10px; border-radius: 100px; margin-bottom: 12px; }
+  .csat-callback-title { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 10px; letter-spacing: -.3px; }
+  .csat-callback-body { font-size: 14px; color: var(--slate); line-height: 1.6; margin-bottom: 14px; }
+  .csat-callback-quotes { display: flex; flex-direction: column; gap: 8px; }
+  .csat-callback-quote { background: white; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: var(--navy); font-style: italic; line-height: 1.5; border-left: 2px solid var(--red); }
+  .csat-callback-quote .author { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: var(--red); margin-top: 6px; letter-spacing: .5px; }
+
+  /* Roadmap */
+  .roadmap-intro { background: linear-gradient(135deg, #f0f0fa, #f8f8ff); border-radius: 14px; padding: 24px 28px; margin-bottom: 28px; display: flex; gap: 20px; align-items: center; }
+  .roadmap-intro-icon { font-size: 32px; line-height: 1; flex-shrink: 0; }
+  .roadmap-intro p { font-size: 14px; color: var(--slate); line-height: 1.6; margin: 0; }
+  .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .roadmap-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; box-shadow: var(--shadow-sm); transition: all .2s ease; position: relative; overflow: hidden; }
+  .roadmap-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .roadmap-card-status-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .roadmap-card.live .roadmap-card-status-bar { background: var(--mint); }
+  .roadmap-card.in-flight .roadmap-card-status-bar { background: linear-gradient(90deg, var(--mint), var(--amber)); }
+  .roadmap-card.planned .roadmap-card-status-bar { background: var(--indigo); }
+  .roadmap-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; padding-top: 8px; }
+  .roadmap-card-title { font-size: 15px; font-weight: 700; color: var(--navy); letter-spacing: -.2px; line-height: 1.3; flex: 1; }
+  .roadmap-status { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; white-space: nowrap; flex-shrink: 0; }
+  .roadmap-status.live { background: var(--mint-soft); color: var(--mint); }
+  .roadmap-status.in-flight { background: var(--amber-soft); color: var(--amber); }
+  .roadmap-status.planned { background: #e8eef9; color: var(--indigo); }
+  .roadmap-card-body { font-size: 13px; color: var(--slate); line-height: 1.55; margin-bottom: 12px; }
+  .roadmap-card-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; }
+  .roadmap-card-impact { color: var(--slate); font-weight: 600; }
+  .roadmap-card-impact strong { color: var(--navy); font-weight: 700; }
+  .roadmap-card-target { color: var(--slate-light); font-weight: 500; }
+  .roadmap-legend { display: flex; gap: 18px; margin-bottom: 24px; padding: 12px 18px; background: var(--bg); border-radius: 100px; width: fit-content; }
+  .roadmap-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--slate); }
+  .roadmap-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .roadmap-legend-dot.live { background: var(--mint); }
+  .roadmap-legend-dot.in-flight { background: var(--amber); }
+  .roadmap-legend-dot.planned { background: var(--indigo); }
+
+  /* Problem → Function → Action → Outcome rows inside roadmap cards */
+  .roadmap-pfao { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; }
+  .pfao-row { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: start; }
+  .pfao-label { font-size: 9.5px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--indigo); padding-top: 2px; }
+  .pfao-row.outcome .pfao-label { color: var(--mint); }
+  .pfao-text { font-size: 12.5px; color: var(--slate); line-height: 1.5; }
+  .pfao-row.outcome .pfao-text { color: var(--navy); font-weight: 600; }
+  @media (max-width: 600px) {
+    .pfao-row { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  /* Asks */
+  .asks-block { background: linear-gradient(135deg, #fff8ec, var(--amber-soft)); border: 1px solid #f5d8a7; border-left: 5px solid var(--amber); border-radius: 14px; padding: 28px 32px; }
+  .asks-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: white; background: var(--amber); padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+  .asks-title { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 18px; letter-spacing: -.4px; }
+  .asks-list { display: flex; flex-direction: column; gap: 12px; }
+  .ask-item { background: white; border-radius: 10px; padding: 18px 22px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; border: 1px solid #f0e0c0; transition: transform .15s ease; }
+  .ask-item:hover { transform: translateX(4px); }
+  .ask-icon { font-size: 20px; width: 36px; height: 36px; border-radius: 50%; background: var(--amber-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ask-content h5 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .ask-content p { font-size: 12px; color: var(--slate); line-height: 1.45; }
+
+  footer { background: var(--navy-deep); color: rgba(255,255,255,.7); padding: 40px 0; text-align: center; font-size: 13px; }
+  footer strong { color: white; }
+
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 44px; }
+    .section-title { font-size: 30px; }
+    .kpi-grid, .kpi-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .retention-grid, .health-grid { grid-template-columns: 1fr; }
+    .hero-meta { grid-template-columns: 1fr; gap: 16px; }
+    .theme-card { grid-template-columns: 40px 1fr; }
+    .theme-impact { grid-column: 1/-1; text-align: left; border-top: 1px solid var(--border); padding-top: 12px; }
+    .csat-hero { grid-template-columns: 1fr; }
+    .csat-questions, .csat-quotes-grid { grid-template-columns: 1fr; }
+    .csat-score-value { font-size: 64px; }
+    .pro-totals-grid { grid-template-columns: repeat(2, 1fr); }
+    .pro-kpi-grid { grid-template-columns: 1fr; }
+    .pro-risk-card { grid-template-columns: 1fr; gap: 12px; }
+    .pro-risk-tag { justify-self: start; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+    .toolbar { top: auto; bottom: 16px; left: 16px; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 20px; }
+    section { padding: 56px 0; }
+    .kpi-grid, .kpi-grid-3 { grid-template-columns: 1fr; }
+    table { font-size: 12px; }
+    th, td { padding: 12px 14px; }
+  }
+  @media print {
+    .toolbar, .elt-bar, .toast, .side-nav, .side-nav-toggle, .mention-pop { display: none !important; }
+    .hero { padding: 40px 0; }
+    section { padding: 30px 0; page-break-inside: avoid; }
+    body { background: white; }
+  }
+
+  /* ===== Access screen ===== */
+  body.locked { overflow: hidden; height: 100vh; }
+  body.locked > *:not(.auth-screen) { display: none !important; }
+  body:not(.locked) .auth-screen { display: none !important; }
+
+  .auth-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--indigo) 65%, #3a3a8a 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; overflow-y: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  .auth-screen::before {
+    content: ""; position: absolute; top: -30%; right: -15%;
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(46,204,139,.20) 0%, transparent 65%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .auth-screen::after {
+    content: ""; position: absolute; bottom: -35%; left: -20%;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(46,204,139,.10) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .auth-card {
+    position: relative; z-index: 1;
+    background: white; border-radius: 18px;
+    padding: 44px 44px 32px; width: 100%; max-width: 430px;
+    box-shadow: 0 24px 64px rgba(15,15,61,.35), 0 4px 12px rgba(15,15,61,.18);
+  }
+  .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .auth-brand-mark {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--mint) 0%, #20a070 100%);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; letter-spacing: -0.3px;
+    box-shadow: 0 4px 10px rgba(46,204,139,.35);
+  }
+  .auth-brand-name { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: -0.2px; line-height: 1.1; }
+  .auth-brand-context { font-size: 10px; font-weight: 700; color: var(--slate); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 4px; }
+  .auth-title { font-size: 24px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; margin-bottom: 8px; line-height: 1.2; }
+  .auth-subtitle { font-size: 14px; color: var(--slate); line-height: 1.55; margin-bottom: 26px; }
+  .auth-form { display: flex; flex-direction: column; gap: 16px; }
+  .auth-field { display: flex; flex-direction: column; gap: 6px; }
+  .auth-label { font-size: 11px; font-weight: 700; color: var(--navy); letter-spacing: .8px; text-transform: uppercase; }
+  .auth-input {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 15px; font-family: inherit;
+    color: var(--navy); background: #fafbfc; outline: none; width: 100%;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .auth-input:hover { border-color: #d0d3dd; }
+  .auth-input:focus { border-color: var(--indigo); background: white; box-shadow: 0 0 0 3px rgba(45,45,122,.12); }
+  .auth-error {
+    display: none; background: var(--red-soft); color: var(--red);
+    border: 1px solid #f5c6c0; border-radius: 8px; padding: 11px 14px;
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+  }
+  .auth-error.show { display: block; }
+  .auth-submit {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--indigo) 100%);
+    color: white; border: none; border-radius: 10px;
+    padding: 13px; font-size: 15px; font-weight: 700; font-family: inherit;
+    cursor: pointer; margin-top: 6px;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    box-shadow: 0 4px 12px rgba(15,15,61,.22);
+  }
+  .auth-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,15,61,.3); }
+  .auth-submit:active:not(:disabled) { transform: translateY(0); }
+  .auth-submit:disabled { opacity: .65; cursor: wait; }
+  .auth-footer {
+    margin-top: 26px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--slate-light); line-height: 1.6; text-align: center;
+  }
+  .auth-footer strong { color: var(--slate); font-weight: 600; }
+
+  @media (max-width: 480px) {
+    .auth-card { padding: 32px 26px 26px; border-radius: 14px; }
+    .auth-title { font-size: 20px; }
+    .auth-subtitle { font-size: 13px; }
+  }
+</style>
+</head>
+<body class="locked">
+<script>if(sessionStorage.getItem('sotc_auth')==='ok')document.body.classList.remove('locked');</script>
+
+<div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-mark">HC</div>
+      <div>
+        <div class="auth-brand-name">HappyCo</div>
+        <div class="auth-brand-context">Customer Experience</div>
+      </div>
+    </div>
+    <h1 class="auth-title" id="authTitle">State of the Customer</h1>
+    <p class="auth-subtitle">Sign in with your authorized HappyCo email to view this report.</p>
+    <form id="authForm" class="auth-form" novalidate autocomplete="on">
+      <div class="auth-field">
+        <label for="authEmail" class="auth-label">Email</label>
+        <input type="email" id="authEmail" class="auth-input" autocomplete="username" required spellcheck="false" autocapitalize="off" placeholder="you@happy.co" />
+      </div>
+      <div class="auth-field">
+        <label for="authPassword" class="auth-label">Password</label>
+        <input type="password" id="authPassword" class="auth-input" autocomplete="current-password" required placeholder="••••••••••••" />
+      </div>
+      <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
+      <button type="submit" class="auth-submit" id="authSubmit">Sign in</button>
+    </form>
+    <div class="auth-footer">
+      <strong>Restricted access.</strong> Authorized HappyCo team members only.<br/>
+      Your session ends when you close this browser tab.
+    </div>
+  </div>
+</div>
+
+<aside class="side-nav" id="sideNav">
+  <button class="side-nav-collapse" id="sideNavCollapse" title="Hide menu">×</button>
+  <div class="side-nav-title">Explore the Report</div>
+  <div class="side-nav-list" id="sideNavList"></div>
+</aside>
+<button class="side-nav-toggle" id="sideNavToggle">Menu</button>
+<div class="mention-pop" id="mentionPop"></div>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-tag" contenteditable="false">HappyCo • Customer Experience</div>
+    <h1 contenteditable="false">State of the<br/>Customer.</h1>
+    <p class="hero-sub" contenteditable="false">A current snapshot of HappyCo's customer health: where retention is strong, where it's at risk, what we're hearing from customers, and patterns for ELT to pay attention to.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="hero-meta-label">Prepared By</div><div class="hero-meta-value" contenteditable="false">Elsa Burbelo<br/><span style="font-weight:400;color:rgba(255,255,255,0.7);font-size:14px;">Director, Customer Experience</span></div></div>
+      <div class="hero-meta-item"><div class="hero-meta-label">Reporting Period</div><div class="hero-meta-value" contenteditable="false">Apr 1 – May 4, 2026<br/><span style="font-weight:400;color:rgba(255,255,255,0.7);font-size:14px;">In-quarter snapshot · Q2</span></div></div>
+      <div class="hero-meta-item"><div class="hero-meta-label">Live Data Sources</div><div class="hero-meta-value" contenteditable="false">Gainsight • Slack<br/>Notion • SFDC</div></div>
+    </div>
+  </div>
+</header>
+
+<section data-section="exec-snapshot">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">01 • Executive Snapshot</div>
+    <h2 class="section-title" contenteditable="false">Risk &amp; Retention Overview</h2>
+    <p class="section-sub" contenteditable="false">Net retention remains strong on CSM-managed accounts (NRR 120%, GRR 97%) — but we have 21 open Risk CTAs at severity 3+, representing $3.83M of ARR exposure. Two accounts are pre-churn. Four accounts have a 30-day-out clause AND an active risk plan.</p>
+    <div class="kpi-grid">
+      <div class="kpi-card amber"><div class="kpi-label" contenteditable="false">Open Risk CTAs (Sev 3+)</div><div class="kpi-value" contenteditable="false">21</div><div class="kpi-detail" contenteditable="false">12 Moderate • 7 High • 2 Critical</div></div>
+      <div class="kpi-card red"><div class="kpi-label" contenteditable="false">ARR Exposure</div><div class="kpi-value red-text" contenteditable="false">$3.83M</div><div class="kpi-detail" contenteditable="false">$319K monthly recurring revenue at risk</div></div>
+      <div class="kpi-card green"><div class="kpi-label" contenteditable="false">CSM-Managed NRR / GRR</div><div class="kpi-value green-text" contenteditable="false">120% / 97%</div><div class="kpi-detail" contenteditable="false">April 2026 • Services Dashboard (ELT)</div></div>
+      <div class="kpi-card navy"><div class="kpi-label" contenteditable="false">Customers Retained / MRR Protected</div><div class="kpi-value" contenteditable="false">13 / $345K</div><div class="kpi-detail" contenteditable="false">Closed Risks due to Retention Efforts</div></div>
+    </div>
+    <div class="callout">
+      <div class="callout-title" contenteditable="false">What ELT Needs to Know</div>
+      <div class="callout-body" contenteditable="false">Retention discipline is working — Managed accounts are net-expanding while Unmanaged sits at 69% NRR. The 21 active risk plans are concentrated in Enterprise (10) and Strategic (11).</div>
+    </div>
+    <div class="elt-bar" data-section-id="exec-snapshot"></div>
+  </div>
+</section>
+
+<section data-section="retention">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">02 • Net &amp; Gross Retention</div>
+    <h2 class="section-title" contenteditable="false">Deep Dive on Net &amp; Gross Retention</h2>
+    <p class="section-sub"><strong style="color:var(--navy);" contenteditable="false">Key Insight:</strong> <span contenteditable="false">CSM-Managed Retention is strong &amp; stable.</span></p>
+    <div class="retention-grid">
+      <div class="retention-block">
+        <h4><span class="status-dot green"></span><span contenteditable="false">CSM-Managed</span></h4>
+        <div class="retention-pair">
+          <div><div class="retention-stat-label" contenteditable="false">NRR</div><div class="retention-stat-value" style="color:var(--mint);" contenteditable="false">120%</div><div class="retention-stat-detail" contenteditable="false">Latest: April 2026</div></div>
+          <div><div class="retention-stat-label" contenteditable="false">GRR</div><div class="retention-stat-value" style="color:var(--mint);" contenteditable="false">97%</div><div class="retention-stat-detail" contenteditable="false">Stable across 5 months</div></div>
+        </div>
+      </div>
+      <div class="retention-block">
+        <h4><span class="status-dot red"></span><span contenteditable="false">Unmanaged</span></h4>
+        <div class="retention-pair">
+          <div><div class="retention-stat-label" contenteditable="false">NRR</div><div class="retention-stat-value" style="color:var(--red);" contenteditable="false">69%</div><div class="retention-stat-detail" contenteditable="false">Down from 75% in Oct</div></div>
+          <div><div class="retention-stat-label" contenteditable="false">GRR</div><div class="retention-stat-value" style="color:var(--red);" contenteditable="false">66%</div><div class="retention-stat-detail" contenteditable="false">Down from 71% in Oct</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout navy">
+      <div class="callout-title" contenteditable="false">Strengthening Unmanaged GRR / NRR</div>
+      <div class="callout-body" contenteditable="false">We're rolling out three coordinated actions: lowering the CSM-managed threshold from $5K to $2K MRR (contingent on successful June 2026 hire to bring 60+ additional customers under direct management), deploying AI-driven health scores across the full book to surface risk in unmanaged accounts earlier (May 2026), and launching a Customer Advocacy Program to deepen engagement across the broader base (May 2026).</div>
+    </div>
+    <div class="elt-bar" data-section-id="retention"></div>
+  </div>
+</section>
+
+<section data-section="themes">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">03 • Aggregated Trends</div>
+    <h2 class="section-title" contenteditable="false">The 5 themes driving churn risk &amp; poor customer health.</h2>
+    <p class="section-sub" contenteditable="false">Aggregated from open Risk CTA executive summaries (Gainsight) + Customer Feedback database (Notion) + Product Churn Feature Request escalations. Themes ranked by ARR impact.</p>
+    <div class="theme-list">
+      <div class="theme-card"><div class="theme-rank" contenteditable="false">1</div><div class="theme-content"><h3 contenteditable="false">Competitive Pressure &amp; Price Out</h3><p contenteditable="false">Our top 3 competitors like EliseAI, Yardi MIQ and AppWork are actively courting our customers with bundled offerings and aggressive pricing — in most cases at less than half our per-unit cost (30–40 cents per unit for at least 5 quoted customers) or bundled as free with existing subscription (Yardi). Market conditions are also encouraging customers to consolidate tech stack at the lowest possible cost.</p></div><div class="theme-impact"><div class="theme-impact-value" contenteditable="false">$1.1M</div><div class="theme-impact-label">ARR Impacted</div></div></div>
+      <div class="theme-card"><div class="theme-rank" contenteditable="false">2</div><div class="theme-content"><h3 contenteditable="false">Reporting &amp; Visibility</h3><p contenteditable="false">Customers need self-serve reporting that proves ROI, but today's tools fall short — Insights is too complex, best-practice dashboards are limited, Property Profile lacks portfolio-level views, and Joy BI can't produce reports. Without a unified best-practice reporting model (difficult given how much configurations vary), customers can't tell their own success story. This is on the long-term roadmap but needs to be solved within the next two quarters to meaningfully change outcomes and protect at-risk ARR.</p></div><div class="theme-impact"><div class="theme-impact-value" contenteditable="false">$764K</div><div class="theme-impact-label">ARR Impacted</div></div></div>
+      <div class="theme-card"><div class="theme-rank" contenteditable="false">3</div><div class="theme-content"><h3 contenteditable="false">Roadmap Alignment &amp; Customer Feedback Loop</h3><p contenteditable="false">Customers are increasingly looking for a more collaborative product partnership experience, particularly around feature prioritization and long-term roadmap visibility. Feedback from accounts such as Domain Companies, GID, Weidner Apartment Homes, and Fairfield Residential highlights a perception that key requests can take significant time to gain traction unless tied to escalations or renewal risk. Additionally, some newly released functionality has seen slower adoption due to change-management complexity or operational lift required for rollout (e.g., Work Assignment Board). As customer expectations evolve, there is an opportunity to expand focus on customer-driven enhancements that directly support retention and long-term product adoption.</p></div><div class="theme-impact"><div class="theme-impact-value" contenteditable="false">$554K</div><div class="theme-impact-label">ARR Impacted</div></div></div>
+      <div class="theme-card"><div class="theme-rank" contenteditable="false">4</div><div class="theme-content"><h3 contenteditable="false">Support Experience &amp; Operational Responsiveness</h3><p contenteditable="false">Several customers have expressed concerns around support visibility, communication cadence, and resolution timelines. Themes raised by accounts including Franklin Johnston Group, Avenue5 Residential, ZRS Management, Fogelman Properties, and 11Residential include limited transparency into ticket progress, inconsistent SLA adherence, and delays in updates while issues are under investigation. Recent AI and support workflow changes, including the initial rollout of Joy AI, also surfaced opportunities to improve persona alignment, QA validation, and customer communication prior to broad release.</p></div><div class="theme-impact"><div class="theme-impact-value" contenteditable="false">$520K</div><div class="theme-impact-label">ARR Impacted</div></div></div>
+      <div class="theme-card"><div class="theme-rank" contenteditable="false">5</div><div class="theme-content"><h3 contenteditable="false">Product Release Readiness &amp; Change Management</h3><p contenteditable="false">Customers have experienced several recent releases that introduced unexpected issues or required rapid follow-up adjustments, including examples tied to Work Order Types, Call Management V2, and mobile app updates. While teams have responded quickly to address issues, repeated release friction has reduced customer confidence and increased sensitivity around future deployments. Customers also continue to request earlier communication, clearer rollout guidance, and more enablement-focused launch strategies to help operational teams successfully adopt changes in a highly process-driven industry. Strengthening release readiness, QA consistency, and customer education could significantly improve overall confidence in platform stability and innovation velocity.</p></div><div class="theme-impact"><div class="theme-impact-value" contenteditable="false">$278K</div><div class="theme-impact-label">ARR Impacted</div></div></div>
+    </div>
+    <div class="elt-bar" data-section-id="themes"></div>
+  </div>
+</section>
+
+<section data-section="churn">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">04 • Churn Retrospective</div>
+    <h2 class="section-title" contenteditable="false">What We Lost — YTD Churn Performance</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card red"><div class="kpi-label" contenteditable="false">Known Churn MRR (YTD)</div><div class="kpi-value red-text" contenteditable="false">$148.8K</div><div class="kpi-detail" contenteditable="false">Current + future year</div></div>
+      <div class="kpi-card green"><div class="kpi-label" contenteditable="false">YTD Gross Churn %</div><div class="kpi-value green-text" contenteditable="false">5.25%</div><div class="kpi-detail" contenteditable="false">Target: &lt;9%</div></div>
+      <div class="kpi-card navy"><div class="kpi-label" contenteditable="false">This Quarter (Q2)</div><div class="kpi-value" contenteditable="false">$52.5K</div><div class="kpi-detail" contenteditable="false">16 accounts exiting Q2</div></div>
+      <div class="kpi-card green"><div class="kpi-label" contenteditable="false">YoY Direction</div><div class="kpi-value green-text" contenteditable="false">↓ 30%</div><div class="kpi-detail" contenteditable="false">vs. $211K full-year 2025</div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header"><span contenteditable="false">Largest Exits This Quarter</span><span class="table-header-meta" contenteditable="false">8 accounts shown • 8 additional under $1K MRR</span></div>
+      <table>
+        <thead><tr><th>Account</th><th class="right">MRR</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td class="bold" contenteditable="false">C+C</td><td class="right bold" contenteditable="false">$22,251</td><td><span class="reason-pill competitor" contenteditable="false">Competitor</span></td></tr>
+          <tr><td class="bold" contenteditable="false">PK Management</td><td class="right bold" contenteditable="false">$10,984</td><td><span class="reason-pill sold" contenteditable="false">Sold Properties</span></td></tr>
+          <tr><td class="bold" contenteditable="false">Donaldson Group</td><td class="right bold" contenteditable="false">$8,131</td><td><span class="reason-pill competitor" contenteditable="false">Competitor</span></td></tr>
+          <tr><td class="bold" contenteditable="false">Monarch Inv.</td><td class="right bold" contenteditable="false">$2,205</td><td><span class="reason-pill competitor" contenteditable="false">Competitor</span></td></tr>
+          <tr><td class="bold" contenteditable="false">Thomson</td><td class="right bold" contenteditable="false">$1,605</td><td><span class="reason-pill competitor" contenteditable="false">Competitor</span></td></tr>
+          <tr><td class="bold" contenteditable="false">Roost Up</td><td class="right bold" contenteditable="false">$1,450</td><td><span class="reason-pill product" contenteditable="false">Product (HF)</span></td></tr>
+          <tr><td class="bold" contenteditable="false">Winn</td><td class="right bold" contenteditable="false">$1,154</td><td><span class="reason-pill unmanaged" contenteditable="false">Unmanaged — Will Churn</span></td></tr>
+          <tr><td class="bold" contenteditable="false">BMSI</td><td class="right bold" contenteditable="false">$1,108</td><td><span class="reason-pill product" contenteditable="false">Product</span></td></tr>
+          <tr><td class="muted" colspan="3" style="font-style:italic;font-size:13px;" contenteditable="false">+ 8 additional accounts under $1K MRR each ($2,903 combined)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="yoy-trend">
+      <div class="yoy-title" contenteditable="false">YoY Churn Trend</div>
+      <div class="yoy-bars">
+        <div class="yoy-bar"><div class="yoy-bar-fill" style="height:62px;"></div><div class="yoy-bar-value" contenteditable="false">$165K</div><div class="yoy-bar-year" contenteditable="false">2022</div></div>
+        <div class="yoy-bar"><div class="yoy-bar-fill" style="height:40px;"></div><div class="yoy-bar-value" contenteditable="false">$107K</div><div class="yoy-bar-year" contenteditable="false">2023</div></div>
+        <div class="yoy-bar"><div class="yoy-bar-fill" style="height:32px;"></div><div class="yoy-bar-value" contenteditable="false">$86K</div><div class="yoy-bar-year" contenteditable="false">2024</div></div>
+        <div class="yoy-bar outlier"><div class="yoy-bar-fill" style="height:80px;"></div><div class="yoy-bar-value" contenteditable="false">$211K</div><div class="yoy-bar-year" contenteditable="false">2025</div></div>
+        <div class="yoy-bar"><div class="yoy-bar-fill" style="height:56px;"></div><div class="yoy-bar-value" contenteditable="false">$149K</div><div class="yoy-bar-year" contenteditable="false">2026 YTD</div></div>
+      </div>
+      <div class="yoy-note" contenteditable="false">2025 was an outlier driven by large Enterprise losses. 2026 tracking 30% below on pace.</div>
+    </div>
+    <div class="elt-bar" data-section-id="churn"></div>
+  </div>
+</section>
+
+<section data-section="accounts">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">05 • Account Briefs</div>
+    <h2 class="section-title" contenteditable="false">At-Risk Account Briefs</h2>
+    <p class="section-sub" contenteditable="false">Summary &amp; overview of all current at-risk customers, organized by severity.</p>
+
+    <div style="margin-bottom:48px;">
+      <div class="severity-banner confirmed">
+        <div class="severity-icon">✕</div>
+        <div class="severity-info"><div class="severity-title" contenteditable="false">Confirmed Churn / Offboarding</div><div class="severity-meta" contenteditable="false">2 accounts • $624K ARR exposure</div></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Account</th><th>Segment</th><th>Renewal</th><th>Trend</th><th>Risk Summary</th></tr></thead>
+          <tbody>
+            <tr><td><div class="account-name" contenteditable="false">Embrey</div><div class="account-arr" contenteditable="false">$89K ARR • $7K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">May 23</td><td><span class="trend worsening">Worsening</span></td><td><div class="risk-summary" contenteditable="false">Cancelled. Billing errors and support failures over 12+ months. No save path. Exits May 23.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">RangeWater Residential</div><div class="account-arr" contenteditable="false">$535K ARR • $45K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Jan 13</td><td><span class="trend worsening">Worsening</span></td><td><div class="risk-summary" contenteditable="false">Partial termination active. Notice to drop HP eff. 6/15, retaining DD + Call Mgmt. In negotiation. No 30-day out and contract expires 12/1.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-bottom:48px;">
+      <div class="severity-banner sev4">
+        <div class="severity-icon">!</div>
+        <div class="severity-info"><div class="severity-title" contenteditable="false">Act Now — Severity 4</div><div class="severity-meta" contenteditable="false">7 accounts • $1.14M ARR exposure</div></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Account</th><th>Segment</th><th>Renewal</th><th>Trend</th><th>Risk Summary</th></tr></thead>
+          <tbody>
+            <tr><td><div class="account-name" contenteditable="false">Weidner</div><div class="account-arr" contenteditable="false">$529K ARR • $44K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Dec 1</td><td><span class="trend worsening">Worsening</span></td><td><div class="risk-summary" contenteditable="false">Support issues tied to mobile app + slow Projects/Feature Request progress. Summit sentiment never recovered.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Beztak Properties</div><div class="account-arr" contenteditable="false">$229K ARR • $19K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Sep 10</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">AppWork quoted 40¢/unit vs. our 80¢. Competitive demos requested. $17K past-due adding friction.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">The Inland Real Estate Group</div><div class="account-arr" contenteditable="false">$116K ARR • $10K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">May 1</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Legacy Inspector only since 2016. Two years no engagement &amp; just re-engaged last month. 30-day out.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Domain Companies</div><div class="account-arr" contenteditable="false">$85K ARR • $7K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Aug 15</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">EliseAI threat. Won't renew without Yardi tech note sync. Previously sev 5, downgraded after feature progress.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Newport Rentals</div><div class="account-arr" contenteditable="false">$67K ARR • $6K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Mar 28</td><td><span class="trend worsening">Worsening</span></td><td><div class="risk-summary" contenteditable="false">Explicit cancellation inquiry. HPM usage solid but HAM implementation failed and broke trust.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Tarragon</div><div class="account-arr" contenteditable="false">$66K ARR • $5K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Jul 1</td><td><span class="trend worsening">Worsening</span></td><td><div class="risk-summary" contenteditable="false">Call Mgmt migration failed catastrophically Apr 18. ELT to meet with President Bruce in person.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Glick</div><div class="account-arr" contenteditable="false">$50K ARR • $4K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Jul 1</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Trust erosion from product commitments pulled from roadmap. Short runway.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="severity-banner sev3">
+        <div class="severity-icon">⚠</div>
+        <div class="severity-info"><div class="severity-title" contenteditable="false">Manage Closely — Severity 3</div><div class="severity-meta" contenteditable="false">12 accounts • $2.07M ARR exposure</div></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Account</th><th>Segment</th><th>Renewal</th><th>Trend</th><th>Risk Summary</th></tr></thead>
+          <tbody>
+            <tr><td><div class="account-name" contenteditable="false">Fairfield</div><div class="account-arr" contenteditable="false">$497K ARR • $41K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Dec 1</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">Exec-led cost consolidation. EliseAI at ~1/3 cost. Renewed for another year but has 30-day out clause.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">GoldOller</div><div class="account-arr" contenteditable="false">$324K ARR • $27K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Feb 17</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">EliseAI competitor risk. Tech stack consolidation. Only using Inspections + Call Complete.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Fogelman</div><div class="account-arr" contenteditable="false">$215K ARR • $18K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Jun 23</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Vendor comms feature requested for 12 months, no progress. 30-day out clause.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Dolben</div><div class="account-arr" contenteditable="false">$204K ARR • $17K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Sep 19</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Self-identified adoption problem. Change management at tech level.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Walton</div><div class="account-arr" contenteditable="false">$156K ARR • $13K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Apr 1</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Direct distrust in Support. Confidence at 40–50%. Call Management frustration layered on.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Paradigm</div><div class="account-arr" contenteditable="false">$132K ARR • $11K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">May 6</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">HF value perception. Customer questioning live US-based reps and ROI.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Fitch Irick</div><div class="account-arr" contenteditable="false">$132K ARR • $11K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Aug 8</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">New VP of IT reviewing contracts. Adoption still building.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">North Coast Living</div><div class="account-arr" contenteditable="false">$108K ARR • $9K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Sep 30</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">Inventory plugin failure. Numerous support issues. Currently improving.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Sequoia</div><div class="account-arr" contenteditable="false">$96K ARR • $8K/mo</div></td><td contenteditable="false">Enterprise</td><td contenteditable="false">Dec 1</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Engagement risk. Inspector-only not sticky enough. Heads-down on acquisitions.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">H.G. Fenton</div><div class="account-arr" contenteditable="false">$84K ARR • $7K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Dec 11</td><td><span class="trend neutral">Neutral</span></td><td><div class="risk-summary" contenteditable="false">Stakeholder change halted all conversations. Some support issues coupled with low engagement.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Shea Properties</div><div class="account-arr" contenteditable="false">$78K ARR • $7K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Sep 30</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">Legacy Inspector only. Single disengaged contact. 30-day out clause.</div></td></tr>
+            <tr><td><div class="account-name" contenteditable="false">Anchor NW</div><div class="account-arr" contenteditable="false">$36K ARR • $3K/mo</div></td><td contenteditable="false">Strategic</td><td contenteditable="false">Apr 15</td><td><span class="trend improving">Improving</span></td><td><div class="risk-summary" contenteditable="false">HAM not delivering value and want to churn off HAM. Inventory hub feature gap.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="elt-bar" data-section-id="accounts"></div>
+  </div>
+</section>
+
+<section data-section="renewals">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">06 • Renewals &amp; 30-Day Release Clause</div>
+    <h2 class="section-title" contenteditable="false">Renewals Rollup</h2>
+    <div class="kpi-grid kpi-grid-3">
+      <div class="kpi-card navy"><div class="kpi-label" contenteditable="false">Contracts in Renewal Window</div><div class="kpi-value" contenteditable="false">411</div><div class="kpi-detail" contenteditable="false">Through Dec 2026 • All Active customers</div></div>
+      <div class="kpi-card amber"><div class="kpi-label" contenteditable="false">With 30-Day-Out Clause</div><div class="kpi-value" contenteditable="false">175</div><div class="kpi-detail" contenteditable="false">$6.5M ARR total</div></div>
+      <div class="kpi-card red"><div class="kpi-label" contenteditable="false">Customers to Flag (Open Risk &amp; 30-Day Out)</div><div class="kpi-value red-text" contenteditable="false">4</div><div class="kpi-detail" contenteditable="false">$823K combined ARR</div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header"><span contenteditable="false">Flagged Customers — Open Risk &amp; 30-Day Out Clause</span></div>
+      <table>
+        <thead><tr><th>Account</th><th>Segment</th><th>Severity</th><th class="right">MRR</th><th class="right">ARR</th><th>Renewal</th></tr></thead>
+        <tbody>
+          <tr><td class="bold" contenteditable="false">Fairfield</td><td contenteditable="false">Enterprise</td><td><span class="trend" style="background:var(--amber-soft);color:var(--amber);">3 — Moderate</span></td><td class="right" contenteditable="false">$41,386</td><td class="right bold" contenteditable="false">$497K</td><td contenteditable="false">Dec 1, 2026</td></tr>
+          <tr><td class="bold" contenteditable="false">The Inland Real Estate Group</td><td contenteditable="false">Enterprise</td><td><span class="trend" style="background:var(--red-soft);color:var(--red);">4 — High Risk</span></td><td class="right" contenteditable="false">$7,284</td><td class="right bold" contenteditable="false">$87K</td><td contenteditable="false">May 1, 2026</td></tr>
+          <tr><td class="bold" contenteditable="false">Fogelman</td><td contenteditable="false">Enterprise</td><td><span class="trend" style="background:var(--amber-soft);color:var(--amber);">3 — Moderate</span></td><td class="right" contenteditable="false">$17,942</td><td class="right bold" contenteditable="false">$215K</td><td contenteditable="false">Jun 23, 2026</td></tr>
+          <tr><td class="bold" contenteditable="false">Shea Properties</td><td contenteditable="false">Strategic</td><td><span class="trend" style="background:var(--amber-soft);color:var(--amber);">3 — Moderate</span></td><td class="right" contenteditable="false">$6,526</td><td class="right bold" contenteditable="false">$78K</td><td contenteditable="false">Sep 30, 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <div class="callout-title" contenteditable="false">Operating Note</div>
+      <div class="callout-body" contenteditable="false">With each managed account at renewal with a 30-day out clause, CSM will partner with AM to pursue an update to this clause at time of renewal to increase stickiness and partnership commitment.</div>
+    </div>
+    <div class="elt-bar" data-section-id="renewals"></div>
+  </div>
+</section>
+
+<section data-section="pro-services">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">07 • Pro Services &amp; Launch</div>
+    <h2 class="section-title" contenteditable="false">Professional Services &amp; Launch Experience</h2>
+    <p class="section-sub" contenteditable="false">A view into how we're handing off, launching, and onboarding customers — what's working, what's at risk, and where product gaps are blocking successful go-lives.</p>
+
+    <div class="pro-hero-banner">
+      <div class="pro-hero-icon">⚡</div>
+      <div>
+        <div class="pro-hero-title" contenteditable="false">Sales Handoff Automation cut hand-off time by more than 50%</div>
+        <div class="pro-hero-body" contenteditable="false">Since launching the Sales → Pro Services Handoff automation in Q1 2026, average time from contract signed to kickoff has dropped from 32 days (Q1 2025) to 8 days (Q2 2026) — a 75% reduction.</div>
+      </div>
+    </div>
+
+    <div class="pro-chart-card">
+      <div class="pro-chart-header">
+        <div class="pro-chart-title" contenteditable="false">Sales Hand Off Period (Pre Kick-Off)</div>
+        <div class="pro-chart-improvement" contenteditable="false">↓ 75% Q1-2025 → Q2-2026</div>
+      </div>
+      <div class="pro-chart-sub" contenteditable="false">Avg Time to Kickoff (Days)</div>
+      <div class="pro-chart-svg-wrap">
+        <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+          <line x1="60" y1="40" x2="700" y2="40" stroke="#e8eaf0"/><line x1="60" y1="100" x2="700" y2="100" stroke="#e8eaf0"/><line x1="60" y1="160" x2="700" y2="160" stroke="#e8eaf0"/><line x1="60" y1="220" x2="700" y2="220" stroke="#e8eaf0"/>
+          <text x="50" y="44" text-anchor="end" font-size="11" fill="#8a8aa3">40</text>
+          <text x="50" y="104" text-anchor="end" font-size="11" fill="#8a8aa3">30</text>
+          <text x="50" y="164" text-anchor="end" font-size="11" fill="#8a8aa3">20</text>
+          <text x="50" y="224" text-anchor="end" font-size="11" fill="#8a8aa3">10</text>
+          <text x="50" y="244" text-anchor="end" font-size="11" fill="#8a8aa3">0</text>
+          <line x1="60" y1="240" x2="700" y2="240" stroke="#d8d8e0" stroke-width="1.5"/>
+          <polyline points="125,48 240,108 355,120 470,108 585,180 660,192" fill="none" stroke="#2ecc8b" stroke-width="3" stroke-linecap="round"/>
+          <g><circle cx="125" cy="48" r="6" fill="#2ecc8b"/><text x="125" y="34" text-anchor="middle" font-size="13" fill="#1a1a4e" font-weight="700">32</text></g>
+          <g><circle cx="240" cy="108" r="6" fill="#2ecc8b"/><text x="240" y="94" text-anchor="middle" font-size="13" fill="#1a1a4e" font-weight="700">22</text></g>
+          <g><circle cx="355" cy="120" r="6" fill="#2ecc8b"/><text x="355" y="106" text-anchor="middle" font-size="13" fill="#1a1a4e" font-weight="700">20</text></g>
+          <g><circle cx="470" cy="108" r="6" fill="#2ecc8b"/><text x="470" y="94" text-anchor="middle" font-size="13" fill="#1a1a4e" font-weight="700">22</text></g>
+          <g><circle cx="585" cy="180" r="7" fill="#2ecc8b" stroke="white" stroke-width="2"/><text x="585" y="166" text-anchor="middle" font-size="13" fill="#1a1a4e" font-weight="700">10</text></g>
+          <g><circle cx="660" cy="192" r="8" fill="#2ecc8b" stroke="white" stroke-width="2"/><text x="660" y="178" text-anchor="middle" font-size="14" fill="#2ecc8b" font-weight="800">8</text></g>
+          <text x="125" y="262" text-anchor="middle" font-size="12" fill="#4a4a6a">Q1-2025</text>
+          <text x="240" y="262" text-anchor="middle" font-size="12" fill="#4a4a6a">Q2-2025</text>
+          <text x="355" y="262" text-anchor="middle" font-size="12" fill="#4a4a6a">Q3-2025</text>
+          <text x="470" y="262" text-anchor="middle" font-size="12" fill="#4a4a6a">Q4-2025</text>
+          <text x="585" y="262" text-anchor="middle" font-size="12" fill="#4a4a6a" font-weight="600">Q1-2026</text>
+          <text x="660" y="262" text-anchor="middle" font-size="12" fill="#2ecc8b" font-weight="700">Q2-2026</text>
+        </svg>
+      </div>
+    </div>
+
+    <h3 class="csat-quotes-title" contenteditable="false" style="margin-top:0;">YTD Activations (Jan – May 2026)</h3>
+    <div class="pro-totals-grid">
+      <div class="pro-total-card"><div class="pro-total-icon">🏢</div><div class="pro-total-label" contenteditable="false">Properties Launched</div><div class="pro-total-value" contenteditable="false">2,182</div><div class="pro-total-detail" contenteditable="false">Across 17 customer activations</div></div>
+      <div class="pro-total-card"><div class="pro-total-icon">🛏️</div><div class="pro-total-label" contenteditable="false">Units Activated</div><div class="pro-total-value" contenteditable="false">273,653</div><div class="pro-total-detail" contenteditable="false">Live and billing on platform</div></div>
+      <div class="pro-total-card"><div class="pro-total-icon">💰</div><div class="pro-total-label" contenteditable="false">MRR Activated</div><div class="pro-total-value" contenteditable="false">$211,188</div><div class="pro-total-detail" contenteditable="false">~$2.5M annualized run-rate</div></div>
+      <div class="pro-total-card"><div class="pro-total-icon">📅</div><div class="pro-total-label" contenteditable="false">Reporting Period</div><div class="pro-total-value" contenteditable="false">5 mos</div><div class="pro-total-detail" contenteditable="false">Jan 2026 – May 2026</div></div>
+    </div>
+
+    <h3 class="csat-quotes-title" contenteditable="false">Launch Performance KPIs <span style="font-weight:500;color:var(--slate-light);font-size:14px;">(YTD)</span></h3>
+    <div class="pro-kpi-grid">
+      <div class="pro-kpi-card">
+        <span class="pro-kpi-tag positive" contenteditable="false">↓ 8.27% YoY • On Track</span>
+        <div class="pro-kpi-label" contenteditable="false">Gross Time to Launch (Year-End Goal: &lt; 100 days)</div>
+        <div class="pro-kpi-row"><div class="pro-kpi-value" contenteditable="false">122</div><div class="pro-kpi-goal" contenteditable="false">days avg</div></div>
+        <div class="pro-kpi-bar-wrap"><div class="pro-kpi-bar-fill" style="width:33%;"></div><div class="pro-kpi-goal-marker" style="left:100%;"></div></div>
+        <div style="font-size:12px;color:var(--slate);line-height:1.5;margin-bottom:12px;" contenteditable="false">133 → 122 days YTD. With Sales Handoff Automation gains compounding through Q3/Q4, we're on track for quarter-by-quarter improvement toward the <strong style="color:var(--navy);">100-day year-end goal</strong>.</div>
+        <div class="pro-kpi-comparison"><div><span class="pro-kpi-prev-label" contenteditable="false">Previous Year: </span><span class="pro-kpi-prev-value" contenteditable="false">133 days</span></div><div class="pro-kpi-variance" contenteditable="false">↓ 8.27%</div></div>
+      </div>
+      <div class="pro-kpi-card">
+        <span class="pro-kpi-tag neutral" contenteditable="false">In Flight</span>
+        <div class="pro-kpi-label" contenteditable="false">Total MRR in Launch</div>
+        <div class="pro-kpi-row"><div class="pro-kpi-value" contenteditable="false">$329,002</div></div>
+        <div style="font-size:13px;color:var(--slate);line-height:1.5;margin-bottom:14px;" contenteditable="false">USD MRR currently in-flight across active launches — represents ~$3.95M ARR moving through Pro Services.</div>
+        <div class="pro-kpi-comparison"><span class="pro-kpi-prev-label" contenteditable="false">Active launches contributing to next-quarter activations</span></div>
+      </div>
+      <div class="pro-kpi-card">
+        <span class="pro-kpi-tag positive" contenteditable="false">⭐ Perfect Score</span>
+        <div class="pro-kpi-label" contenteditable="false">Onboarding CSAT (YTD)</div>
+        <div class="pro-kpi-row"><div class="pro-kpi-value" contenteditable="false">5.0</div><div class="pro-kpi-goal" contenteditable="false">/ 5.0</div></div>
+        <div class="pro-kpi-csat-stars" contenteditable="false">★★★★★</div>
+        <div class="pro-kpi-comparison"><span class="pro-kpi-prev-label" contenteditable="false">Customers consistently rate the onboarding experience as the strongest part of working with HappyCo.</span></div>
+      </div>
+    </div>
+
+    <div class="pro-risk-section">
+      <h3 class="pro-risk-heading" contenteditable="false">Top Patterns in Failed &amp; At-Risk Launches</h3>
+      <p class="pro-risk-sub" contenteditable="false">Aggregated from launch retros, escalations in #happy-property and #asset-management, and active risk plans.</p>
+      <div class="pro-risk-list">
+        <div class="pro-risk-card">
+          <div class="pro-risk-content">
+            <h4 contenteditable="false">HAM (Happy Asset Management) — Core Product Gaps Blocking Launch Viability</h4>
+            <p contenteditable="false">HAM remains our highest-friction launch surface. Customers sign based on demos, then encounter manual workflows, unit-renovation behavior that doesn't match expectations, and inventory gaps that make the product difficult to operate at scale — Newport Rentals, Anchor NW, ArtHaus, and GID have all hit blockers during onboarding, and Pro Services has formally raised a HAM Pause Recommendation.</p>
+            <p contenteditable="false">A related issue: the Inventory Plug-in for HPM Core continues to introduce significant launch instability. Remediation is in progress, but in the interim we are routinely launching customers on Inventory functionality at no charge while core reliability issues remain unresolved — extending launch timelines and creating customer-trust exposure on a feature being delivered for free.</p>
+            <div class="pro-risk-impact-grid">
+              <div class="pro-risk-impact-cell">
+                <div class="pro-risk-impact-cell-label" contenteditable="false">Documented HAM Churn</div>
+                <div class="pro-risk-impact-cell-value" contenteditable="false">8+ customers · ~$396K ARR</div>
+                <div class="pro-risk-impact-cell-detail" contenteditable="false">Includes Corebridge, Greystar (Feb 2026 contraction), Universe Holdings (HAM stripped at renewal), Elm Grove (migrated to Yardi), <strong>Newport Rentals (HAM churn during launch)</strong>, <strong>Walton (HAM churn during launch)</strong>, Avanti, Category Five, Price Brothers</div>
+              </div>
+              <div class="pro-risk-impact-cell">
+                <div class="pro-risk-impact-cell-label" contenteditable="false">Active HAM At-Risk</div>
+                <div class="pro-risk-impact-cell-value" contenteditable="false">~$58K ARR</div>
+                <div class="pro-risk-impact-cell-detail" contenteditable="false">Anchor NW $36K (asking to churn off HAM) · GID $22K HAM expansion paused</div>
+              </div>
+            </div>
+            <div class="pro-risk-footnote" contenteditable="false">Documented totals reflect what's visible across Slack, Notion, and account research. Precise total churned HAM ARR pending Salesforce pull (filter: <code>product = happy_asset</code>, last 24 months). For context: HAM total ARR ~$950K (Aug 2025 viability review), with PDE cost ~$900K/year — HAM is currently breakeven.</div>
+          </div>
+          <div class="pro-risk-tag" contenteditable="false">Critical</div>
+        </div>
+        <div class="pro-risk-card amber">
+          <div class="pro-risk-content">
+            <h4 contenteditable="false">Reporting / Insights Gaps Blocking Launch Sign-Off</h4>
+            <p contenteditable="false">This is a known gap and <strong>a top-priority focus area for Pro Services during every launch</strong>. Customers expect portfolio-level operational dashboards (technician hours, work order SLAs, unit turn stages) at launch, and Insights/Looker doesn't ship them out-of-the-box. To close it: standardized Insights training as a launch milestone, portfolio-level dashboards built in-workshop with each new customer, a reusable template library of the most-requested reports, and aggregated customer requirements feeding Product to shape the long-term Reporting roadmap. Longer term, reporting needs to be more self-serve to set customers up for sustainable success — today's hand-built approach keeps launches on track but isn't the durable answer.</p>
+            <div class="pro-risk-impact" contenteditable="false"><span class="pro-risk-impact-label">ARR Impact</span> $764K (ties directly to Theme #2 — Reporting &amp; Visibility)</div>
+          </div>
+          <div class="pro-risk-tag" contenteditable="false">Pattern</div>
+        </div>
+      </div>
+    </div>
+    <div class="elt-bar" data-section-id="pro-services"></div>
+  </div>
+</section>
+
+<section data-section="csat">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">08 • Customer Satisfaction</div>
+    <h2 class="section-title" contenteditable="false">CSAT Rollup — Q1/Q2 Feedback</h2>
+    <p class="section-sub" contenteditable="false">A snapshot of how customers rate HappyCo across satisfaction, support, expectations, and likelihood to recommend.</p>
+    <div class="csat-respondents"><strong>Who responded:</strong> <span contenteditable="false">34 respondents — all decision-makers and customer admins (the people signing renewals and shaping their org's view of HappyCo). This is not a frontline sentiment poll; it's the buyer cohort.</span></div>
+    <div class="csat-hero">
+      <div class="csat-score">
+        <div class="csat-score-label">Overall Satisfaction</div>
+        <div class="csat-score-value" contenteditable="false">4.26</div>
+        <div class="csat-score-out" contenteditable="false">out of 5.0</div>
+        <div class="csat-score-detail" contenteditable="false">88% rated 4 or 5 stars • 34 responses</div>
+      </div>
+      <div class="csat-distribution">
+        <div class="csat-dist-title" contenteditable="false">Score Distribution</div>
+        <div class="csat-bar-row"><div class="csat-bar-label" contenteditable="false">5 Stars</div><div class="csat-bar-track"><div class="csat-bar-fill" style="width:82%;"></div></div><div class="csat-bar-value" contenteditable="false">14 (41%)</div></div>
+        <div class="csat-bar-row"><div class="csat-bar-label" contenteditable="false">4 Stars</div><div class="csat-bar-track"><div class="csat-bar-fill" style="width:94%;"></div></div><div class="csat-bar-value" contenteditable="false">16 (47%)</div></div>
+        <div class="csat-bar-row"><div class="csat-bar-label" contenteditable="false">3 Stars</div><div class="csat-bar-track"><div class="csat-bar-fill amber" style="width:18%;"></div></div><div class="csat-bar-value" contenteditable="false">3 (9%)</div></div>
+        <div class="csat-bar-row"><div class="csat-bar-label" contenteditable="false">2 Stars</div><div class="csat-bar-track"><div class="csat-bar-fill red" style="width:6%;"></div></div><div class="csat-bar-value" contenteditable="false">1 (3%)</div></div>
+        <div class="csat-bar-row"><div class="csat-bar-label" contenteditable="false">1 Star</div><div class="csat-bar-track"><div class="csat-bar-fill zero" style="width:2%;"></div></div><div class="csat-bar-value" contenteditable="false">0 (0%)</div></div>
+      </div>
+    </div>
+    <h3 class="csat-quotes-title" contenteditable="false">Themes by Question</h3>
+    <div class="csat-questions">
+      <div class="csat-q-card"><div class="csat-q-header"><div class="csat-q-title" contenteditable="false">Overall Satisfaction</div><div class="csat-q-count" contenteditable="false">4.26 / 5</div></div><div class="csat-q-summary" contenteditable="false">88% rated 4–5 stars. Strongest praise for responsiveness and team quality.</div></div>
+      <div class="csat-q-card"><div class="csat-q-header"><div class="csat-q-title" contenteditable="false">Technical Support</div><div class="csat-q-count" contenteditable="false">10 comments</div></div><div class="csat-q-summary" contenteditable="false">Improved speed noted. Concerns around generic/template responses and resolution delays.</div></div>
+      <div class="csat-q-card"><div class="csat-q-header"><div class="csat-q-title" contenteditable="false">Delivered on Expectations</div><div class="csat-q-count" contenteditable="false">2 comments</div></div><div class="csat-q-summary" contenteditable="false">Strategic partnership valued. System glitches cited as a frustration point.</div></div>
+      <div class="csat-q-card flagged"><div class="csat-q-header"><div class="csat-q-title" contenteditable="false">Peer Recommendation</div><div class="csat-q-count" contenteditable="false">20 comments</div></div><div class="csat-q-summary" contenteditable="false">User-friendly interface, strong Yardi integration, and great onboarding praised. Reporting (Looker) and navigation gaps flagged.</div></div>
+      <div class="csat-q-card" style="grid-column:1 / -1;"><div class="csat-q-header"><div class="csat-q-title" contenteditable="false">Anything Else</div><div class="csat-q-count" contenteditable="false">9 comments</div></div><div class="csat-q-summary" contenteditable="false">Overwhelmingly positive about HappyCo people and culture. UX/navigation improvements requested.</div></div>
+    </div>
+
+    <h3 class="csat-quotes-title" contenteditable="false">What Customers Are Saying</h3>
+    <div class="csat-quotes-grid">
+      <div class="csat-quote"><div class="csat-quote-text" contenteditable="false">"HappyCo has an incredible group of people working for them. Our CSM has been exceptional. This is the only company vendor I've worked with where the senior leadership, including the President, has personally reached out."</div><div class="csat-quote-author" contenteditable="false">Chris Suttle <span class="company">— Pegasus Residential</span></div></div>
+      <div class="csat-quote"><div class="csat-quote-text" contenteditable="false">"Working with HappyCo has been a pleasure. Their people, culture, and service truly set them apart."</div><div class="csat-quote-author" contenteditable="false">Dan Regan <span class="company">— Mark-Taylor</span></div></div>
+      <div class="csat-quote"><div class="csat-quote-text" contenteditable="false">"An outstanding Yardi integration makes this product a slam dunk."</div><div class="csat-quote-author" contenteditable="false">Scott Gordy <span class="company">— Avanath</span></div></div>
+      <div class="csat-quote"><div class="csat-quote-text" contenteditable="false">"Among current market options, HC delivers the strongest cost-to-value performance for multifamily operations data."</div><div class="csat-quote-author" contenteditable="false">Bruce Smith <span class="company">— Tarragon</span></div></div>
+      <div class="csat-quote"><div class="csat-quote-text" contenteditable="false">"The HappyCo product is extremely robust and very user friendly, especially the app."</div><div class="csat-quote-author" contenteditable="false">Jennifer Price <span class="company">— Walton Communities</span></div></div>
+      <div class="csat-quote mixed"><div class="csat-quote-text" contenteditable="false">"At times, the support is great and quick to be resolved. Other times, the HappyCo support team appears to respond using templates."</div><div class="csat-quote-author" contenteditable="false">Rachel Coimbre <span class="company">— ZRS Management</span></div></div>
+      <div class="csat-quote mixed"><div class="csat-quote-text" contenteditable="false">"The Technical Support Team is consistently quick to respond. However, their solution steps often feel generic."</div><div class="csat-quote-author" contenteditable="false">Dan Regan <span class="company">— Mark-Taylor</span></div></div>
+      <div class="csat-quote mixed"><div class="csat-quote-text" contenteditable="false">"Tickets are often delayed in resolution and often go back and forth with clarifying the issue before working to resolve."</div><div class="csat-quote-author" contenteditable="false">Jennifer Price <span class="company">— Walton Communities</span></div></div>
+      <div class="csat-quote negative"><div class="csat-quote-text" contenteditable="false">"There is a lot of glitches within the system that are very frustrating to work with."</div><div class="csat-quote-author" contenteditable="false">Kamree Peterson <span class="company">— Avenue5</span></div></div>
+      <div class="csat-quote negative"><div class="csat-quote-text" contenteditable="false">"Working with the team has been a great experience, but over the past several months, I've encountered several technical issues that have made the product less effective and harder to use than expected."</div><div class="csat-quote-author" contenteditable="false">Aaron Kuykendall <span class="company">— The Franklin Group</span></div></div>
+      <div class="csat-quote negative"><div class="csat-quote-text" contenteditable="false">"Insights navigation is frustrating. Profile switching glitch and cache issues persist."</div><div class="csat-quote-author" contenteditable="false">Kamree Peterson <span class="company">— Avenue5</span></div></div>
+    </div>
+
+    <div class="csat-callback">
+      <div class="csat-callback-tag" contenteditable="false">↑ Reinforces Theme #2 Above</div>
+      <div class="csat-callback-title" contenteditable="false">Reporting is showing up in CSAT — confirming it's a real renewal risk.</div>
+      <div class="csat-callback-body" contenteditable="false">Theme #2 in our Aggregated Trends section flagged Reporting &amp; Visibility as $764K of ARR exposure based on Risk CTAs. The CSAT survey — answered by decision-makers and admins — independently surfaces the same issue. When the same complaint shows up in both qualitative risk plans and quantitative buyer-side surveys, it stops being a feature gap and becomes a renewal vulnerability.</div>
+      <div class="csat-callback-quotes">
+        <div class="csat-callback-quote" contenteditable="false">"HappyCo is great! Slow with development and the reporting feature using Looker is awful, but the rest is easy to navigate."<span class="author">— Dustin Pyatte, Kairoi</span></div>
+        <div class="csat-callback-quote" contenteditable="false">"I'm excited to see what we can do to continue to make reporting simpler for the average user."<span class="author">— Scott Gordy, Avanath</span></div>
+        <div class="csat-callback-quote" contenteditable="false">"There is still some way to go on making navigation more intuitive, especially across platforms."<span class="author">— Dave Ware, Pegasus Residential</span></div>
+        <div class="csat-callback-quote" contenteditable="false">"Insights navigation is frustrating. Profile switching glitch and cache issues persist."<span class="author">— Kamree Peterson, Avenue5</span></div>
+      </div>
+    </div>
+    <div class="elt-bar" data-section-id="csat"></div>
+  </div>
+</section>
+
+<section data-section="takeaways">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">09 • ELT Decisions Required</div>
+    <h2 class="section-title" contenteditable="false">ELT Decisions Required</h2>
+    <p class="section-sub" contenteditable="false">Four decisions are needed from ELT to materially change the trajectory of at-risk ARR and customer experience over the next two quarters.</p>
+    <div class="asks-block">
+      <span class="asks-tag" contenteditable="false">Decisions Required</span>
+      <div class="asks-title" contenteditable="false">4 Decisions We Need from ELT</div>
+      <div class="asks-list">
+        <div class="ask-item"><div class="ask-icon">🛑</div><div class="ask-content"><h5 contenteditable="false">1. Endorse the HAM Pause &amp; HPM Inventory Plug-in Stabilization Plan</h5><p contenteditable="false">Approve a pause on new HAM sales until core gaps close, and accelerate HPM Inventory Plug-in remediation so we stop launching customers on unstable functionality at no charge. Pro Services has formally raised the HAM Pause Recommendation — this is a yes/no on endorsement.</p></div></div>
+        <div class="ask-item"><div class="ask-icon">📊</div><div class="ask-content"><h5 contenteditable="false">2. Prioritize Reporting &amp; Insights in the Q3 Roadmap</h5><p contenteditable="false">Commit a focused Reporting &amp; Insights subset to Q3. This is the single gap showing up across CSAT, Risk CTAs ($764K ARR), and launch sign-off — even a partial commitment meaningfully reduces renewal risk and Pro Services rework.</p></div></div>
+        <div class="ask-item"><div class="ask-icon">🧪</div><div class="ask-content"><h5 contenteditable="false">3. Endorse a Release QA &amp; Change Management Reset — Slow Down to Get It Right</h5><p contenteditable="false">Approve a deliberate release slowdown paired with stronger QA and earlier customer enablement. Recent releases have created repeated post-launch friction and trust erosion (Theme #5) — the most preventable of our five risk drivers.</p></div></div>
+        <div class="ask-item"><div class="ask-icon">🤝</div><div class="ask-content"><h5 contenteditable="false">4. Commit a Co-Building Quota for Managed Accounts</h5><p contenteditable="false">Commit to delivering a defined percentage of feature requests from managed accounts each quarter, based on agreed criteria (ARR weight, segment, renewal proximity), to demonstrate partnership and protect Theme #3 ($554K ARR).</p></div></div>
+      </div>
+    </div>
+    <div class="elt-bar" data-section-id="takeaways"></div>
+  </div>
+</section>
+
+<section data-section="roadmap">
+  <div class="container">
+    <div class="section-tag" contenteditable="false">10 • Service Ops Response</div>
+    <h2 class="section-title" contenteditable="false">Service Ops Response</h2>
+    <p class="section-sub" contenteditable="false">Beyond the four ELT decisions above, here's what Customer Experience is shipping in parallel — work that doesn't require Product or GTM unblocking and compounds the gains we've already made on handoff speed, onboarding quality, and retention discipline.</p>
+    <div class="roadmap-legend">
+      <div class="roadmap-legend-item"><span class="roadmap-legend-dot live"></span>Live</div>
+      <div class="roadmap-legend-item"><span class="roadmap-legend-dot in-flight"></span>In Flight</div>
+      <div class="roadmap-legend-item"><span class="roadmap-legend-dot planned"></span>Planned</div>
+    </div>
+    <div class="roadmap-grid">
+      <div class="roadmap-card live"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">Sales → Pro Services Handoff Automation</div><span class="roadmap-status live" contenteditable="false">Live</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Sales → PS handoff was taking 32 days, delaying kickoffs and creating ownership ambiguity at transition.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience / Service Ops</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Built SOP + email automation; iterating on agent-driven handoff skills.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Time-to-kickoff cut 75% (32 → 8 days). Live since Q1 2026.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Live since Q1 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">Automated Health Score Rollout (PHI &amp; EPS)</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Manual CSM scoring leaves Unmanaged accounts blind, missing silent risk and expansion candidates.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience + Gainsight Admin</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Two daily-refresh scorecards (PHI for risk, EPS for expansion) built from product, support, engagement, surveys, and commercial signals.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Closes the Unmanaged blind spot; surfaces silent risk and best expansion candidates without CSM input.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: May 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">Customer Advocacy Program Launch</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Engagement skews toward at-risk accounts; the broader healthy base is under-leveraged for references and advocacy.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Standing up a formal advocacy pipeline with structured outreach and exec-level reference plays.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Deepens engagement breadth, generates references for Sales, reduces dependency on at-risk-only outreach.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: May 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">QBR Revamp &amp; Relaunch</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Existing QBRs are inconsistent, retention-focused only, and don't scale across the managed book.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Redesigning QBRs to be outcome-first, expansion-oriented, data-driven, and scalable across the managed book.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Consistent expansion + retention narrative across every managed account.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: June 30, 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">Solutions Architect Role &amp; Framework</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Customers need hands-on configuration depth (templates, workflows, integrations) that current CSMs aren't resourced to deliver.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience (new role)</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Hiring the Solutions Architect role and standing up a configuration-engagement framework.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Deeper customer environments, faster TTV, stronger retention.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: Q2 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">SOW Framework &amp; Menu</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Custom Pro Services work is scoped inconsistently, hard to price, and revenue-leaky.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Pro Services + Sales Ops</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Building a productized SOW menu with consistent scoping and value-based pricing.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Scope discipline, predictable margin, and a new services revenue lane.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: Q2 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">Claude CX Agent Library</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">CSMs and Pro Services spend significant time on repeat workflows — handoffs, account context, ticket triage, customer comms.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience + Internal Tooling</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Building an internal library of Claude skills and agents that automate these workflows.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">CSM/PS capacity unlocked for high-judgment work; consistent quality across the team.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: Q2 2026</div></div></div>
+      <div class="roadmap-card in-flight"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">CXM Role Pilot &amp; Migration Plan</div><span class="roadmap-status in-flight" contenteditable="false">In Flight</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">Two-lane model (Pro Services launch → CSM post-launch) creates handoff friction and ownership gaps.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Piloting a unified Customer Experience Manager (CXM) role owning customer cradle-to-renewal; phased migration plan, AI-forward by design.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">One owner end-to-end; fewer drops, stronger relationships, cleaner accountability.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Pilot: Q3 2026</div></div></div>
+      <div class="roadmap-card planned"><div class="roadmap-card-status-bar"></div><div class="roadmap-card-header"><div class="roadmap-card-title" contenteditable="false">CSM-Managed Threshold Lowered ($5K → $2K MRR)</div><span class="roadmap-status planned" contenteditable="false">Planned</span></div><div class="roadmap-pfao"><div class="pfao-row"><div class="pfao-label">Problem</div><div class="pfao-text" contenteditable="false">60+ accounts sit Unmanaged with 69% NRR vs. 120% Managed — the single biggest internal lever for retention.</div></div><div class="pfao-row"><div class="pfao-label">Function</div><div class="pfao-text" contenteditable="false">Customer Experience</div></div><div class="pfao-row"><div class="pfao-label">Action</div><div class="pfao-text" contenteditable="false">Lowering the threshold contingent on the June 2026 hire; reassigning ~60 accounts to direct CSM management.</div></div><div class="pfao-row outcome"><div class="pfao-label">Outcome</div><div class="pfao-text" contenteditable="false">Closes the Unmanaged retention gap without requiring product change.</div></div></div><div class="roadmap-card-meta"><div class="roadmap-card-target" contenteditable="false">Target: June 2026</div></div></div>
+    </div>
+    <div class="elt-bar" data-section-id="roadmap"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <strong>HappyCo</strong> • State of the Customer • Apr 1 – May 4, 2026 (in-quarter snapshot) • Prepared by Elsa Burbelo, Director, Customer Experience
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ===== ACCESS CONTROL =====
+  const EMAIL_TO_NAME = {
+    'elsa.burbelo@happy.co': 'Elsa Burbelo',
+    'aleshia.pinto@happy.co': 'Aleshia Pinto',
+    'keith.nelson@happy.co': 'Keith Nelson',
+    'ben.nowacky@happy.co': 'Ben Nowacky',
+    'jindou@happy.co': 'Jindou Lee',
+    'matt.jacobson@happy.co': 'Matt Jacobson',
+    'sukhi@happy.co': 'Sukhi Singh'
+  };
+  const ALLOWED_EMAILS = new Set(Object.keys(EMAIL_TO_NAME));
+  // SHA-256 hash of the access password — never the plain password
+  const PASSWORD_HASH = '215dc960bc298df328dfe3bb89e5a68b6c55e571e56a14ff369188ecbdee8fe5';
+  const SESSION_KEY = 'sotc_auth';
+  const NAME_KEY = 'sotc_displayName';
+  const GENERIC_ERROR = 'Invalid email or password';
+
+  async function sha256Hex(str){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function unlock(){
+    document.body.classList.remove('locked');
+    const scr = document.getElementById('authScreen');
+    if (scr) scr.remove();
+  }
+
+  function showError(msg){
+    const err = document.getElementById('authError');
+    err.textContent = msg;
+    err.classList.add('show');
+  }
+  function clearError(){
+    const err = document.getElementById('authError');
+    err.textContent = '';
+    err.classList.remove('show');
+  }
+
+  if (sessionStorage.getItem(SESSION_KEY) === 'ok'){
+    unlock();
+  } else {
+    const form = document.getElementById('authForm');
+    const emailInput = document.getElementById('authEmail');
+    const pwInput = document.getElementById('authPassword');
+    const submitBtn = document.getElementById('authSubmit');
+    if (emailInput) setTimeout(() => emailInput.focus(), 50);
+    [emailInput, pwInput].forEach(el => el && el.addEventListener('input', clearError));
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearError();
+      const email = (emailInput.value || '').trim().toLowerCase();
+      const password = pwInput.value || '';
+      if (!email || !password){
+        showError(GENERIC_ERROR);
+        return;
+      }
+      submitBtn.disabled = true;
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = 'Verifying…';
+      try {
+        const emailOk = ALLOWED_EMAILS.has(email);
+        const hash = await sha256Hex(password);
+        const pwOk = hash === PASSWORD_HASH;
+        // Constant-ish behavior: always compute hash, only branch on combined result
+        if (emailOk && pwOk){
+          try { sessionStorage.setItem(SESSION_KEY, 'ok'); } catch(e) {}
+          try { sessionStorage.setItem(NAME_KEY, EMAIL_TO_NAME[email] || email); } catch(e) {}
+          unlock();
+        } else {
+          pwInput.value = '';
+          showError(GENERIC_ERROR);
+          pwInput.focus();
+        }
+      } catch (e){
+        showError(GENERIC_ERROR);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  // ===== CONFIG =====
+  const REACTIONS = [
+    {key:'heart',emoji:'❤️',label:'Love it'},
+    {key:'fire',emoji:'🔥',label:'On fire'},
+    {key:'eyes',emoji:'👀',label:'Watching'},
+    {key:'concern',emoji:'⚠️',label:'Concern'},
+    {key:'celebrate',emoji:'🎉',label:'Celebrate'},
+    {key:'thinking',emoji:'🤔',label:'Thinking'}
+  ];
+  const ELT_ROSTER = ['Aleshia Pinto','Elsa Burbelo','Keith Nelson','Ben Nowacky','Sukhi Singh','Reena Watts','Tonya Strickland','Jindou Lee','Chris Beck','Matt Jacobson'];
+  const SIDE_NAV = [
+    {id:'exec-snapshot',num:1,label:'Executive Snapshot'},
+    {id:'retention',num:2,label:'Net & Gross Retention'},
+    {id:'themes',num:3,label:'Top 5 Risk Themes'},
+    {id:'churn',num:4,label:'Churn Retrospective'},
+    {id:'accounts',num:5,label:'At-Risk Accounts'},
+    {id:'renewals',num:6,label:'Renewals Rollup'},
+    {id:'pro-services',num:7,label:'Pro Services & Launch'},
+    {id:'csat',num:8,label:'CSAT Rollup'},
+    {id:'takeaways',num:9,label:'ELT Decisions Required'},
+    {id:'roadmap',num:10,label:'Service Ops Response'}
+  ];
+
+  // ===== SHARED-STATE SYNC (cross-viewer reactions/comments) =====
+  // To enable shared reactions/questions across everyone who opens this report:
+  //   1. Sign up free at https://jsonbin.io (Google login works, no credit card)
+  //   2. Click "Create Bin", paste {"sections":{}} as the content, save
+  //   3. Copy the Bin ID from the URL (after /b/)
+  //   4. Go to API Keys, copy your Master Key
+  //   5. Paste both values below
+  //   6. Re-host the file on a real URL (Vercel drop, internal site, etc.) — file:// won't sync
+  // When empty, the report falls back to local-only (each viewer sees only their own state).
+  const SYNC_BIN_ID = '69fa8a4eaaba88219776f73d';
+  const SYNC_MASTER_KEY = '$2a$10$I1aiklk3w4fIwSDZvoPsDOe5PM8dgFNO/YGpVzN.YougMg1rQa.im';
+
+  const SYNC_ENABLED = !!(SYNC_BIN_ID && SYNC_MASTER_KEY) && (location.protocol === 'http:' || location.protocol === 'https:');
+  const SYNC_URL = SYNC_ENABLED ? `https://api.jsonbin.io/v3/b/${SYNC_BIN_ID}` : '';
+  const SYNC_HEADERS = SYNC_ENABLED ? {'X-Master-Key': SYNC_MASTER_KEY, 'X-Bin-Meta': 'false'} : {};
+
+  // ===== STATE / STORAGE (localStorage-based) =====
+  const STORAGE_PREFIX = 'sotc_';
+  // Bump SCHEMA_VERSION when you want every viewer's local cache to auto-reset on next load.
+  const SCHEMA_VERSION = 2;
+  // Admins can delete anyone's questions (for cleanup); everyone else can only delete their own.
+  const ADMINS = new Set(['Elsa Burbelo']);
+  // No persistent userName — every viewer is anonymous, identity comes from effectiveName() (per-session Guest ID)
+  const userName = '';
+  let knownUsers = new Set(ELT_ROSTER);
+  const sectionState = {};
+
+  // One-time reset of stale local state when the schema bumps (e.g. after wiping the shared bin).
+  (function resetIfSchemaBumped(){
+    try {
+      const stored = localStorage.getItem(STORAGE_PREFIX + 'schemaVersion');
+      if (stored !== String(SCHEMA_VERSION)){
+        Object.keys(localStorage)
+          .filter(k => k.startsWith(STORAGE_PREFIX + 'sec:'))
+          .forEach(k => localStorage.removeItem(k));
+        localStorage.setItem(STORAGE_PREFIX + 'schemaVersion', String(SCHEMA_VERSION));
+      }
+    } catch(e){}
+  })();
+
+  // Identity = the name tied to the email used to log in. Falls back to a
+  // per-session Guest ID only if (somehow) no display name exists.
+  function effectiveName(){
+    const fromAuth = sessionStorage.getItem(STORAGE_PREFIX+'displayName');
+    if (fromAuth) return fromAuth;
+    if (userName) return userName;
+    let anon = sessionStorage.getItem(STORAGE_PREFIX+'anon');
+    if (!anon){
+      anon = 'Guest ' + Math.random().toString(36).slice(2,6).toUpperCase();
+      try { sessionStorage.setItem(STORAGE_PREFIX+'anon', anon); } catch(e){}
+    }
+    return anon;
+  }
+
+  function loadSection(id){
+    try {
+      const d = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'sec:'+id)) || {reactions:{},questions:[],deletedKeys:[]};
+      if (!d.deletedKeys) d.deletedKeys = [];
+      return d;
+    } catch(e){ return {reactions:{},questions:[],deletedKeys:[]}; }
+  }
+  function qKey(q){ return (q && q.author||'')+'|'+(q && q.time||'')+'|'+(q && q.text||''); }
+  function saveSection(id,data){
+    try { localStorage.setItem(STORAGE_PREFIX+'sec:'+id, JSON.stringify(data)); } catch(e){}
+    schedulePush();
+  }
+
+  // ===== Sync helpers =====
+  // Per-user authority on own reactions; remote authority for everyone else.
+  // Questions union with dedupe-by-(author,time,text).
+  function mergeReactions(local, remote, me){
+    const out = {};
+    const keys = new Set([...Object.keys(local||{}), ...Object.keys(remote||{})]);
+    for (const k of keys){
+      const others = ((remote||{})[k]||[]).filter(n => n !== me);
+      const meIncluded = ((local||{})[k]||[]).includes(me) ? [me] : [];
+      out[k] = [...others, ...meIncluded];
+      if (out[k].length === 0) delete out[k];
+    }
+    return out;
+  }
+  function mergeQuestions(local, remote, deletedKeys){
+    const dk = new Set(deletedKeys || []);
+    const all = [...((local||[])), ...((remote||[]))];
+    const seen = new Set();
+    const out = [];
+    for (const q of all){
+      if (!q || typeof q !== 'object') continue;
+      const key = qKey(q);
+      if (dk.has(key)) continue;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(q);
+    }
+    out.sort((a, b) => (b.time||0) - (a.time||0));
+    return out;
+  }
+  function mergeAllSections(local, remote, me){
+    const ids = new Set([...Object.keys(local||{}), ...Object.keys(remote||{})]);
+    const out = {};
+    for (const id of ids){
+      const l = local?.[id] || {reactions:{},questions:[],deletedKeys:[]};
+      const r = remote?.[id] || {reactions:{},questions:[],deletedKeys:[]};
+      const dk = Array.from(new Set([...(l.deletedKeys||[]), ...(r.deletedKeys||[])]));
+      out[id] = {
+        reactions: mergeReactions(l.reactions, r.reactions, me),
+        questions: mergeQuestions(l.questions, r.questions, dk),
+        deletedKeys: dk
+      };
+    }
+    return out;
+  }
+  async function syncPull(){
+    if (!SYNC_ENABLED) return null;
+    try {
+      const r = await fetch(SYNC_URL + '/latest', {headers: SYNC_HEADERS, cache: 'no-store'});
+      if (!r.ok) return null;
+      return await r.json();
+    } catch(e){ return null; }
+  }
+  async function syncPush(state){
+    if (!SYNC_ENABLED) return;
+    try {
+      await fetch(SYNC_URL, {
+        method: 'PUT',
+        headers: {...SYNC_HEADERS, 'Content-Type': 'application/json'},
+        body: JSON.stringify(state)
+      });
+    } catch(e){}
+  }
+  let syncBusy = false;
+  let syncQueued = false;
+  async function syncOnce(){
+    if (!SYNC_ENABLED) return;
+    if (syncBusy){ syncQueued = true; return; }
+    syncBusy = true;
+    try {
+      const remote = await syncPull();
+      const me = effectiveName();
+      // Defensive: if remote was last written by an older version of the report (schema missing or behind),
+      // treat its sections as empty so we don't merge in stale data the new code can't deduplicate properly.
+      const remoteSchemaOk = remote && remote.schemaVersion === SCHEMA_VERSION;
+      const remoteSections = remoteSchemaOk ? (remote.sections || {}) : {};
+      const merged = mergeAllSections(sectionState, remoteSections, me);
+      let changed = false;
+      for (const [id, data] of Object.entries(merged)){
+        const before = JSON.stringify(sectionState[id] || {});
+        const after = JSON.stringify(data);
+        if (before !== after){
+          sectionState[id] = data;
+          try { localStorage.setItem(STORAGE_PREFIX+'sec:'+id, JSON.stringify(data)); } catch(e){}
+          changed = true;
+        }
+      }
+      // Push the merged authoritative state (so we publish our local change AND any merged remote state we converged on).
+      await syncPush({sections: merged, schemaVersion: SCHEMA_VERSION, lastWriteAt: Date.now(), lastWriter: me});
+      if (changed){
+        document.querySelectorAll('.elt-bar').forEach(bar => {
+          const id = bar.dataset.sectionId;
+          if (sectionState[id]) renderBar(bar, sectionState[id]);
+        });
+      }
+    } finally {
+      syncBusy = false;
+      if (syncQueued){ syncQueued = false; setTimeout(syncOnce, 100); }
+    }
+  }
+  let pushTimer = null;
+  function schedulePush(){
+    if (!SYNC_ENABLED) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(syncOnce, 600);
+  }
+  function loadEdits(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX+'edits')) || {}; } catch(e){ return {}; }
+  }
+  function saveEdits(e){
+    try { localStorage.setItem(STORAGE_PREFIX+'edits', JSON.stringify(e)); } catch(err){}
+  }
+
+  // ===== TOAST =====
+  function toast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t=setTimeout(()=>t.classList.remove('show'),2200);
+  }
+
+  // ===== SIDE NAV =====
+  function initSideNav(){
+    const list=document.getElementById('sideNavList');
+    const sn=document.getElementById('sideNav');
+    const tg=document.getElementById('sideNavToggle');
+    const cl=document.getElementById('sideNavCollapse');
+    list.innerHTML=SIDE_NAV.map(s=>`<button class="side-nav-item" data-side="${s.id}"><span class="side-nav-num">${s.num}.</span><span>${s.label}</span></button>`).join('');
+    list.querySelectorAll('.side-nav-item').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const t=document.querySelector(`[data-section="${b.dataset.side}"]`);
+        if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+        if(window.innerWidth<=1280){ sn.classList.remove('show'); tg.classList.add('show'); }
+      });
+    });
+    tg.addEventListener('click',()=>{ sn.classList.add('show'); tg.classList.remove('show'); });
+    cl.addEventListener('click',()=>{ sn.classList.add('collapsed'); tg.classList.add('show'); });
+    function active(){
+      const trig=window.innerHeight*0.3;
+      let cur=SIDE_NAV[0].id;
+      for(const s of SIDE_NAV){
+        const el=document.querySelector(`[data-section="${s.id}"]`);
+        if(el && el.getBoundingClientRect().top<=trig) cur=s.id;
+      }
+      list.querySelectorAll('.side-nav-item').forEach(el=>el.classList.toggle('active',el.dataset.side===cur));
+    }
+    active();
+    window.addEventListener('scroll',active,{passive:true});
+  }
+
+  // ===== USER NAME =====
+  // (Name input removed — viewers are anonymous via per-session Guest IDs.)
+
+  // ===== EDIT MODE =====
+  // (Edit toolbar removed — content is now read-only. Previously-saved edits still hydrate on load.)
+  function applyEdits(){
+    const eds=document.querySelectorAll('[contenteditable]');
+    const saved=loadEdits();
+    eds.forEach((el,i)=>{
+      el.dataset.editId='e'+i;
+      if(saved[el.dataset.editId]!==undefined) el.innerHTML=saved[el.dataset.editId];
+    });
+  }
+
+  // ===== MENTIONS =====
+  const mp=document.getElementById('mentionPop');
+  let mctx=null,midx=0;
+  function attachMention(input){
+    input.addEventListener('input',()=>onMentionInput(input));
+    input.addEventListener('keydown',e=>onMentionKey(e,input));
+    input.addEventListener('blur',()=>setTimeout(closeMention,150));
+  }
+  function onMentionInput(input){
+    const v=input.value, c=input.selectionStart;
+    const before=v.slice(0,c);
+    const m=before.match(/@([\w][\w\s]{0,30})?$/);
+    if(!m){ closeMention(); return; }
+    const q=(m[1]||'').toLowerCase().trim();
+    const all=Array.from(knownUsers).filter(n=>n&&n!==userName);
+    const matches=q?all.filter(n=>n.toLowerCase().includes(q)).slice(0,9):all.slice(0,9);
+    if(!matches.length){ closeMention(); return; }
+    openMention(input,matches,m.index);
+  }
+  function openMention(input,names,start){
+    mctx={input,names,start}; midx=0;
+    const r=input.getBoundingClientRect();
+    mp.style.left=r.left+'px';
+    mp.style.top=(r.bottom+window.scrollY+4)+'px';
+    mp.style.minWidth=r.width+'px';
+    mp.innerHTML=names.map((n,i)=>`<div class="mention-item ${i===0?'active':''}" data-n="${escapeHTML(n)}"><div class="mention-name">@${escapeHTML(n)}</div></div>`).join('');
+    mp.querySelectorAll('.mention-item').forEach(it=>it.addEventListener('mousedown',e=>{e.preventDefault();applyMention(it.dataset.n);}));
+    mp.classList.add('show');
+  }
+  function closeMention(){ mp.classList.remove('show'); mctx=null; }
+  function onMentionKey(e){
+    if(!mctx) return;
+    if(e.key==='ArrowDown'){ e.preventDefault(); midx=(midx+1)%mctx.names.length; updMen(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); midx=(midx-1+mctx.names.length)%mctx.names.length; updMen(); }
+    else if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); applyMention(mctx.names[midx]); }
+    else if(e.key==='Escape'){ closeMention(); }
+  }
+  function updMen(){ mp.querySelectorAll('.mention-item').forEach((el,i)=>el.classList.toggle('active',i===midx)); }
+  function applyMention(name){
+    if(!mctx) return;
+    const {input,start}=mctx;
+    const v=input.value, c=input.selectionStart;
+    const before=v.slice(0,start), after=v.slice(c);
+    const ins='@'+name+' ';
+    input.value=before+ins+after;
+    const nc=(before+ins).length;
+    input.setSelectionRange(nc,nc);
+    input.focus();
+    closeMention();
+  }
+  function extractMentions(text){
+    const found=[];
+    const known=Array.from(knownUsers).sort((a,b)=>b.length-a.length);
+    for(const n of known){
+      const re=new RegExp('@'+n.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&')+'(?![\\w])','g');
+      if(re.test(text)&&!found.includes(n)) found.push(n);
+    }
+    return found;
+  }
+  function renderMentions(t){
+    let h=escapeHTML(t);
+    Array.from(knownUsers).sort((a,b)=>b.length-a.length).forEach(n=>{
+      const sn=escapeHTML(n);
+      const re=new RegExp('@'+sn.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&')+'(?![\\w])','g');
+      h=h.replace(re,`<span class="mention">@${sn}</span>`);
+    });
+    return h;
+  }
+
+  // ===== ELT BARS =====
+  function renderBar(bar,data){
+    const id=bar.dataset.sectionId;
+    const me=effectiveName();
+    const reax=REACTIONS.map(r=>{
+      const names=(data.reactions&&data.reactions[r.key])||[];
+      const ur=me&&names.includes(me);
+      const c=names.length;
+      return `<button class="reaction-btn ${ur?'user-reacted':''}" data-r="${r.key}" title="${escapeHTML(r.label+(c?' — '+names.join(', '):''))}"><span class="emoji">${r.emoji}</span>${c?`<span class="count">${c}</span>`:''}</button>`;
+    }).join('');
+    const qs=data.questions||[];
+    const isAdmin = ADMINS.has(me);
+    const qhtml=qs.length?qs.map((q,i)=>{
+      const canDelete = q.author === me || isAdmin;
+      const title = q.author === me ? 'Delete your question' : 'Delete (admin)';
+      const delBtn = canDelete ? `<button class="question-delete" data-qi="${i}" title="${title}">×</button>` : '';
+      return `<div class="question-item"><div class="question-content"><div class="question-author">${escapeHTML(q.author)}</div><div class="question-text">${renderMentions(q.text)}</div><div class="question-time">${fmtTime(q.time)}</div></div>${delBtn}</div>`;
+    }).join(''):'<div class="questions-empty">No questions yet — be the first to ask. Tip: type @ to mention a teammate.</div>';
+    const open=bar.dataset.open==='true';
+    bar.innerHTML=`<div class="elt-bar-header"><div class="elt-bar-label">💬 ELT — React or ask a question</div><div class="elt-reactions">${reax}</div><button class="toggle-questions">${open?'− Hide questions':'+ Questions ('+qs.length+')'}</button></div><div class="questions-area" style="${open?'':'display:none;'}"><div class="question-input-row"><input type="text" class="question-input" placeholder="Ask a question — type @ to mention a teammate" maxlength="280" /><button class="question-submit">Post</button></div><div class="question-list">${qhtml}</div></div>`;
+    bar.querySelectorAll('.reaction-btn').forEach(b=>b.addEventListener('click',()=>handleReact(id,b.dataset.r)));
+    bar.querySelector('.toggle-questions').addEventListener('click',()=>{ bar.dataset.open=open?'false':'true'; renderBar(bar,sectionState[id]); });
+    const inp=bar.querySelector('.question-input'), sub=bar.querySelector('.question-submit');
+    attachMention(inp);
+    const submit=()=>handleQ(id,inp.value,bar);
+    sub.addEventListener('click',submit);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!mctx){ e.preventDefault(); submit(); } });
+    bar.querySelectorAll('.question-delete').forEach(b=>b.addEventListener('click',()=>handleDel(id,parseInt(b.dataset.qi))));
+  }
+  function rerenderAll(){
+    document.querySelectorAll('.elt-bar').forEach(bar=>{
+      const id=bar.dataset.sectionId;
+      if(sectionState[id]) renderBar(bar,sectionState[id]);
+    });
+  }
+  function handleReact(id,key){
+    const me=effectiveName();
+    knownUsers.add(me);
+    const d=sectionState[id]||{reactions:{},questions:[]};
+    if(!d.reactions[key]) d.reactions[key]=[];
+    const names=d.reactions[key];
+    const i=names.indexOf(me);
+    if(i>=0) names.splice(i,1); else names.push(me);
+    sectionState[id]=d; saveSection(id,d);
+    renderBar(document.querySelector(`.elt-bar[data-section-id="${id}"]`),d);
+  }
+  function handleQ(id,text,bar){
+    text=text.trim(); if(!text) return;
+    const me=effectiveName();
+    knownUsers.add(me);
+    const m=extractMentions(text);
+    const d=sectionState[id]||{reactions:{},questions:[]};
+    d.questions=d.questions||[];
+    d.questions.unshift({author:me,text,time:Date.now(),mentions:m});
+    sectionState[id]=d; saveSection(id,d);
+    bar.dataset.open='true';
+    renderBar(bar,d);
+    toast(m.length?'Posted — mentioned '+m.join(', '):'Question posted');
+  }
+  function handleDel(id,i){
+    const d=sectionState[id];
+    if(!d||!d.questions[i]) return;
+    const me=effectiveName();
+    const q=d.questions[i];
+    const isAdmin = ADMINS.has(me);
+    // Owner-only delete, with admin override.
+    if(q.author!==me && !isAdmin) return;
+    const promptText = q.author===me ? 'Delete your question?' : `Delete this question by ${q.author}? (admin)`;
+    if(!confirm(promptText)) return;
+    // Tombstone the question so the deletion propagates through sync (otherwise the merge would re-add it from a stale remote).
+    d.deletedKeys = d.deletedKeys || [];
+    const key = qKey(q);
+    if (!d.deletedKeys.includes(key)) d.deletedKeys.push(key);
+    d.questions.splice(i,1);
+    saveSection(id,d);
+    renderBar(document.querySelector(`.elt-bar[data-section-id="${id}"]`),d);
+  }
+
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function fmtTime(ts){
+    const d=Date.now()-ts, m=Math.floor(d/60000);
+    if(m<1) return 'just now';
+    if(m<60) return m+'m ago';
+    const h=Math.floor(m/60);
+    if(h<24) return h+'h ago';
+    return new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  }
+
+  // ===== INIT =====
+  initSideNav();
+  applyEdits();
+  document.querySelectorAll('.elt-bar').forEach(bar=>{
+    const id=bar.dataset.sectionId;
+    const d=loadSection(id);
+    sectionState[id]=d;
+    Object.values(d.reactions||{}).forEach(arr=>arr.forEach(n=>knownUsers.add(n)));
+    (d.questions||[]).forEach(q=>{ knownUsers.add(q.author); (q.mentions||[]).forEach(x=>knownUsers.add(x)); });
+    renderBar(bar,d);
+  });
+  // Sync: pull remote state on load (so we see what others have done), then poll every 30s.
+  if (SYNC_ENABLED){
+    syncOnce();
+    setInterval(syncOnce, 30000);
+    // Also pull when tab becomes visible again
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncOnce(); });
+  }
+})();
+</script>
+</body>
+</html>
